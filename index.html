@@ -580,7 +580,7 @@ ins.rv-ap{background:#e0ebff;color:#1d4ed8;border-bottom:2px solid #3b82f6;text-
     <table class="form">
       <tr><th>本校官方 Facebook／Instagram</th>
         <td><div class="auth-social"><label class="chk"><input type="checkbox" id="authSocial">授權公關中心依新聞稿內容撰寫社群貼文</label>
-            <div class="hint">適用已申請校內稿、校外稿或成果報導者；勾選後第五項的貼文內容可免填，由公關中心依新聞稿與照片撰寫。</div></div>
+            <div class="hint">適用已申請校內稿、校外稿或成果報導者；勾選後第六項的貼文內容可免填，由公關中心依新聞稿與照片撰寫。</div></div>
           <label class="chk"><input type="checkbox" data-cat="fbPre">活動預告（報名、宣傳）</label>
           <input type="date" id="postDate" class="inline-in" title="預定發文日">
           <span class="hint">預定發文日前 3 日　<span class="status" id="st-fbPre"></span></span><br>
@@ -690,9 +690,28 @@ ins.rv-ap{background:#e0ebff;color:#1d4ed8;border-bottom:2px solid #3b82f6;text-
   </div>
 </section>
 
-<!-- 五、社群素材 -->
+<!-- 五、照片及圖說 -->
+<section class="card hidden" id="sec6">
+  <h2>五、照片及圖說</h2>
+  <div class="body">
+    <div class="notice info">照片規格：橫式為主，寬高比 3:2；長邊 3000 像素以上（如 3000×2000）；JPG 原檔，單檔 2MB 以上。新聞稿 5 張以內；社群貼文可提供多張供挑選。以簽約、頒獎、操作、互動等動態畫面為主，團體合照至多 1 張。圖說寫法請參閱<a href="BC03-writing-guide.pdf" target="_blank" rel="noopener">新聞稿撰寫指引（PDF）</a>。</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <label class="small pick-btn"><input type="file" id="photoFiles" accept="image/jpeg,image/png,image/heic,image/*" multiple hidden>＋ 選擇照片（可多選）</label>
+      <button type="button" class="small" id="addCap">＋ 增列一則（不附照片）</button>
+      <span class="hint" id="photoCount"></span>
+    </div>
+    <div class="hint" style="margin-top:6px">每張照片右側填寫對應的圖說（建議 10–40 字；有人物時標註單位、職稱、姓名及位置，如左一、右二；社群照片可免填）。照片會先檢查規格，送出時一併上傳。</div>
+    <div class="hint hidden" id="uploadOff" style="margin-top:4px">※ 照片上傳功能尚未啟用：照片縮圖會放進申請表供對照，原檔請另提供雲端連結。</div>
+    <div class="cap-list" id="capList"></div>
+    <table class="form main-only" style="margin-top:10px">
+      <tr><th>照片下載連結<span class="hint">選填：雲端資料夾連結，或註明另檔寄送</span></th><td><input type="text" id="photoLink"></td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 六、社群素材 -->
 <section class="card main-only hidden" id="sec5">
-  <h2>五、社群素材（申請 Facebook／Instagram 者填寫）</h2>
+  <h2>六、社群素材（申請 Facebook／Instagram 者填寫）</h2>
   <div class="body">
     <table class="form" style="margin-bottom:14px">
       <tr><th><span id="platReq">* </span>發佈平台<span class="hint">可複選</span></th>
@@ -726,25 +745,6 @@ ins.rv-ap{background:#e0ebff;color:#1d4ed8;border-bottom:2px solid #3b82f6;text-
           <span class="hint" id="assetCount"></span>
           <div class="photo-list" id="assetList"></div>
           <input type="text" id="assets" style="margin-top:8px" placeholder="或提供素材下載連結（雲端資料夾）；無則免填"></td></tr>
-    </table>
-  </div>
-</section>
-
-<!-- 六、照片及圖說 -->
-<section class="card hidden" id="sec6">
-  <h2>六、照片及圖說</h2>
-  <div class="body">
-    <div class="notice info">照片規格：橫式為主，寬高比 3:2；長邊 3000 像素以上（如 3000×2000）；JPG 原檔，單檔 2MB 以上。新聞稿 5 張以內；社群貼文可提供多張供挑選。以簽約、頒獎、操作、互動等動態畫面為主，團體合照至多 1 張。圖說寫法請參閱<a href="BC03-writing-guide.pdf" target="_blank" rel="noopener">新聞稿撰寫指引（PDF）</a>。</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <label class="small pick-btn"><input type="file" id="photoFiles" accept="image/jpeg,image/png,image/heic,image/*" multiple hidden>＋ 選擇照片（可多選）</label>
-      <button type="button" class="small" id="addCap">＋ 增列一則（不附照片）</button>
-      <span class="hint" id="photoCount"></span>
-    </div>
-    <div class="hint" style="margin-top:6px">每張照片右側填寫對應的圖說（建議 10–40 字；有人物時標註單位、職稱、姓名及位置，如左一、右二；社群照片可免填）。照片會先檢查規格，送出時一併上傳。</div>
-    <div class="hint hidden" id="uploadOff" style="margin-top:4px">※ 照片上傳功能尚未啟用：照片縮圖會放進申請表供對照，原檔請另提供雲端連結。</div>
-    <div class="cap-list" id="capList"></div>
-    <table class="form main-only" style="margin-top:10px">
-      <tr><th>照片下載連結<span class="hint">選填：雲端資料夾連結，或註明另檔寄送</span></th><td><input type="text" id="photoLink"></td></tr>
     </table>
   </div>
 </section>
@@ -866,8 +866,8 @@ function platforms(){return [...document.querySelectorAll('[name=platform]:check
 function catNames(c){c=c||cats();return [...c.map(k=>CAT_NAME[k]),...($('authSocial')&&$('authSocial').checked?['授權撰寫社群貼文']:[]),...($('draftPending')&&$('draftPending').checked&&(c.includes('notice')||c.includes('staff'))?['稿件後補']:[])]}
 function cats(){return [...document.querySelectorAll('[data-cat]')].filter(c=>c.checked).map(c=>c.dataset.cat)}
 
-let items=[];      // 第六項：{photo:info|null, caption:''}
-let assets=[];     // 第五項素材：info
+let items=[];      // 第五項：{photo:info|null, caption:''}
+let assets=[];     // 第六項素材：info
 let uploaded=null; // {sig,url,photoCount,assetCount}
 
 const fileSig=()=>[...assets.map(a=>'A'+a.name+':'+a.size),...items.filter(x=>x.photo).map(x=>'P'+x.photo.name+':'+x.photo.size)].join('|');
@@ -951,7 +951,7 @@ $('sbGo').onclick=()=>{SB.close();const r=$('result');if(r)r.scrollIntoView({beh
 const UP={stop:null,start(n){if(SB.on){SB.photo();SB.set(0,n);return}$('upToast').classList.remove('hidden');if(!this.stop)this.stop=startTicker($('upTick'),'upload');this.set(0,n)},
   set(i,n){if(SB.on){SB.set(i,n);return}$('upTxt').textContent=n>1?`照片上傳中 ${Math.min(i+1,n)}／${n}`:n===1?'照片上傳中…':'處理中…';$('upBar').classList.toggle('ind',n<=1);$('upBar').firstElementChild.style.width=n>1?Math.round(i/n*100)+'%':''},
   end(){if(SB.on)SB.photoEnd();$('upToast').classList.add('hidden');if(this.stop){this.stop();this.stop=null}}};
-/* 第六項：照片＋圖說同一列 */
+/* 第五項：照片＋圖說同一列 */
 function renderItems(){
   const box=$('capList');box.innerHTML='';
   items.forEach((it,i)=>{
@@ -981,7 +981,7 @@ $('photoFiles').addEventListener('change',async e=>{
 $('addCap').onclick=()=>{items.push({photo:null,caption:''});renderItems();check();const t=[...document.querySelectorAll('.cap')].pop();t&&t.focus()};
 items.push({photo:null,caption:''});renderItems();
 
-/* 第五項：素材圖片 */
+/* 第六項：素材圖片 */
 function renderAssets(){
   const box=$('assetList');box.innerHTML='';
   assets.forEach((p,i)=>{const d=document.createElement('div');d.className='ph '+(p.problems.length?'fail':'pass');
@@ -1644,7 +1644,7 @@ function check(){grpCount();try{autoPostStyle()}catch(e){}
     const used=items.filter(x=>x.photo||x.caption.trim()).length;
     if(isNews&&used>CONFIG.NEWS_PHOTO_MAX)W.push(`新聞稿照片以 ${CONFIG.NEWS_PHOTO_MAX} 張為限，目前 ${used} 張`);
     const tooBig=withPhoto.filter(x=>x.photo.size>CONFIG.PHOTO_MAX_MB*1048576);if(willUpload&&tooBig.length)E.push(`${tooBig.length} 張照片超過 ${CONFIG.PHOTO_MAX_MB}MB，請移除或壓縮`);
-    const bad=withPhoto.filter(x=>x.photo.problems.length);if(bad.length)W.push(`${bad.length} 張照片規格不符（見第六項）`);
+    const bad=withPhoto.filter(x=>x.photo.problems.length);if(bad.length)W.push(`${bad.length} 張照片規格不符（見第五項）`);
   }
   if(!$('sec5').classList.contains('hidden')){
     const big=assets.filter(p=>p.size>CONFIG.PHOTO_MAX_MB*1048576);if(CONFIG.BACKEND_URL&&big.length)E.push(`${big.length} 個素材超過 ${CONFIG.PHOTO_MAX_MB}MB，請移除或壓縮`);
@@ -1990,6 +1990,14 @@ async function finishPictures(zip){
   if(!/Extension="jpg"/i.test(ct))ct=ct.replace('<Default Extension="xml"','<Default Extension="jpg" ContentType="image/jpeg"/><Default Extension="xml"');
   zip.file('[Content_Types].xml',ct);
 }
+// 在段落裡取代文字（文字可能分散在好幾個 run）
+function wRepl(el,from,to){const ts=[...el.getElementsByTagNameNS(WNS,'t')],all=ts.map(t=>t.textContent).join(''),at=all.indexOf(from);if(at<0)return false;
+  let pos=0,left=from.length,done=false;for(const t of ts){const tx=t.textContent,st=pos,en=pos+tx.length;pos=en;if(en<=at||left<=0)continue;
+    const a=Math.max(0,at-st),n=Math.min(tx.length-a,left);t.textContent=tx.slice(0,a)+(done?'':to)+tx.slice(a+n);done=true;left-=n}return true}
+function swapPhotoSocial(sec){const S5=sec['五、'],S6=sec['六、'];
+  if(S5&&S5.els.length){wRepl(S5.els[0],'五、','六、');S5.els.forEach(el=>{[...el.getElementsByTagNameNS(WNS,'p')].concat(el.localName==='p'?[el]:[]).forEach(pp=>wRepl(pp,'第六項','第五項'))})}
+  if(S6&&S6.els.length)wRepl(S6.els[0],'六、','五、');
+  if(S5&&S6&&S5.els.length&&S6.els.length){const anchor=S5.els[0],par=anchor.parentNode;S6.els.forEach(el=>par.insertBefore(el,anchor))}}
 async function buildDocx(d){
   PIC_SEQ=0;PIC_FILES=[];
   const zip=await JSZip.loadAsync(TEMPLATE_B64,{base64:true});
@@ -2060,7 +2068,7 @@ async function buildDocx(d){
 
   // 五、社群素材
   if(isSocial||authS){const r=rows('五、');
-    setCell(cells(r[0])[1],[...(authS?['■ 授權公關中心依新聞稿內容撰寫社群貼文（素材使用第六項照片）']:[]),
+    setCell(cells(r[0])[1],[...(authS?['■ 授權公關中心依新聞稿內容撰寫社群貼文（素材使用第五項照片）']:[]),
       ...(isSocial||d.platforms.length?[`發佈平台：${['Facebook','Instagram'].map(p=>(d.platforms.includes(p)?'■ ':'□ ')+p).join('　')}`]:[]),...lines(d.postText)]);
     if(d.postLink)setCell(cells(r[1])[1],[d.postLink]);else drop(r[1]);
     if(d.assets)setCell(cells(r[2])[1],[d.assets]);else drop(r[2]);
@@ -2082,6 +2090,8 @@ async function buildDocx(d){
       }
     }
   }else dropSection('六、');
+  // 照片及圖說排在社群素材前面：Word 申請表也一起對調並重新編號（五、照片及圖說／六、社群素材）
+  swapPhotoSocial(sec);
 
   // 七、公關中心評估意見：申請表不含此項，由公關中心在審核頁填寫後另存「公關中心評估意見.docx」
   dropSection('七、');
