@@ -414,6 +414,7 @@ ins.rv-ap{background:#e0ebff;color:#1d4ed8;border-bottom:2px solid #3b82f6;text-
 .rvw-ph img,.rvw-ph i{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:5px;background:#e5e9f0;margin-bottom:4px}
 .rvw-tag{font-size:11px;background:#fde7e7;color:#b42318;border-radius:8px;padding:0 6px;margin-left:4px}
 .rvw-note{font-size:13.5px;background:#fffbeb;border:1px solid #f6e3a8;border-radius:8px;padding:6px 10px;margin-top:10px}.rvw-acts{margin-top:10px}
+.rv-supp{color:#b42318;background:#fde7e7;border-radius:8px;padding:0 6px}
 </style>
 </head>
 <body>
@@ -1115,7 +1116,7 @@ function opRender(msg){
     const b=$('opAmendBtn');if(b)b.onclick=()=>{const it=b.closest('.it'),tx=it.querySelector('.tx');tx.innerHTML=`<textarea id="opAmend" style="min-height:60px;margin-top:4px">${esc(last.text||'')}</textarea>`;b.remove()}}
   $('rvMsgTxt').addEventListener('input',opMailState);
   const w=$('rvMailWrap');
-  if(!locked)w.innerHTML=`<label class="chk" style="margin:10px 0"><input type="checkbox" id="rvNotify" ${rvDone(x)&&!x.pendingMail?'':'checked'}>寄信通知申請人審核結果（${esc(x.email)}）${x.pendingMail?'<span class="hint">　通知信保留中，主任指派派員後寄出</span>':rvDone(x)?'<span class="hint">　先前已寄過；需要再次通知申請人才勾選</span>':''}</label><br>`;
+  if(!locked)w.innerHTML=`<label class="chk" style="margin:10px 0"><input type="checkbox" id="rvNotify">寄信通知申請人審核結果（${esc(x.email)}）${x.pendingMail?'<span class="hint">　通知信保留中，主任指派派員後寄出</span>':rvDone(x)?'<span class="hint">　先前已寄過；需要再次通知申請人才勾選</span>':''}</label><br>`;
   else w.innerHTML=`<div class="rv-mail"><label class="chk"><input type="checkbox" id="rvNotify"> 寄信通知申請人（只寄這次的補充說明${x.email?'，'+esc(x.email):''}）</label><br><span class="why" id="rvMailWhy"></span></div>`;
   opMailState()}
 function opMailState(){
@@ -1326,7 +1327,7 @@ function revHtml(log,opts){opts=opts||{};log=log||[];const V=revBuild(log);if(!V
   }else if(RVW.sel===-2){body=ED_FIELDS.map(([k,n])=>{const t=(V.pr.base||{})[k];return t?`<div class="rvw-f">${esc(n)}</div><div class="rvw-t">${esc(t)}</div>`:''}).join('')}
   else{const e=log[RVW.sel]||{},isPr=e.k==='pr',a=isPr?e.base:e.base,b=isPr?e.text:e.final;
     body=`<div class="rvw-leg"><span>${isPr?'<ins class="rv-pr">綠色</ins> 這一輪公關中心的修改':`<ins class="rv-ap">藍色</ins> 這一輪${me?'您':'申請單位'}的修改`}</span></div>`+
-      ED_FIELDS.map(([k,n])=>{const x=(a||{})[k]||'',y=(b||{})[k]||'';if(!x&&!y)return'';return `<div class="rvw-f">${esc(n)}</div><div class="rvw-t">${revDiffHtml(x,y,isPr?'rv-pr':'rv-ap')}</div>`}).join('')+(e.note?`<div class="rvw-note">修改說明：${esc(e.note)}</div>`:'')+(e.comment?`<div class="rvw-note">💬 說明：${esc(e.comment)}</div>`:'')}
+      ED_FIELDS.map(([k,n])=>{const x=(a||{})[k]||'',y=(b||{})[k]||'';if(!x&&!y)return'';return `<div class="rvw-f">${esc(n)}</div><div class="rvw-t">${revDiffHtml(x,y,isPr?'rv-pr':'rv-ap')}</div>`}).join('')+(e.note?`<div class="rvw-note">修改注記：${esc(e.note)}</div>`:'')+(e.comment?`<div class="rvw-note">💬 說明：${esc(e.comment)}</div>`:'')}
   return `<div class="rvw" id="${opts.id||'rvwBox'}"><div class="rvw-tl">${chips}</div>${body}${opts.tail||''}</div>`}
 function revBind(root,rerender){if(!root)return;root.querySelectorAll('.rvw-c:not(.na)').forEach(b=>b.onclick=()=>{if(b.dataset.i==='more')RVW.all=true;else RVW.sel=+b.dataset.i;rerender()});
   root.querySelectorAll('.rvw-sw button').forEach(b=>b.onclick=()=>{RVW.plain=b.dataset.p==='1';rerender()})}
@@ -1406,7 +1407,7 @@ ${ed?`<textarea class="rt-ta" data-k="${k}" rows="${k==='body'?Math.min(14,Math.
   box.innerHTML=`<div class="rc-hd"><span>📝 ${R?'公關中心修訂稿':'修改稿件'}</span>${R?`<span class="meta">修訂者 ${esc(r.by||'公關中心')}．${esc(r.at||'')}</span>`:''}</div>
 <div class="rc-bd">${rcFlow(2)}
 <div class="rt-todo">💡 ${R?`公關中心修改 ${rcCounts().acc+rcCounts().rej} 處，<ins class="rt-k">綠色</ins>為修訂內容。點一下可改回原文；若還需要修改，請按「✏️ 自己修改」。`:'修改後按「送回公關中心」。'}</div>
-${R&&r.note?`<p class="hint" style="margin:0 0 6px">修改說明：${esc(r.note)}</p>`:''}
+${R&&r.note?`<p class="hint" style="margin:0 0 6px">修改注記：${esc(r.note)}</p>`:''}
 ${ED_FIELDS.map(card).join('')}
 ${RC.cur.photos.length?`<div class="rt-card"><div class="rt-hd"><b>照片與圖說</b><span class="hint">可修改圖說；不需要的照片按「不使用」。</span></div><div class="rt-grid">${ph}</div></div>`:''}
 <label class="hint" for="rcComment" style="display:block;margin-top:6px"><b>給公關中心的說明</b>（選填）</label>
@@ -1804,7 +1805,7 @@ async function deliver(d,blob,res){
     // 5. 通知信
     if(CONFIG.AUTO_NOTIFY&&!uploaded.notified){const s5=step('寄送通知信給承辦人');
       try{const n=await gas({action:'notify',folderId:uploaded.folderId,token:uploaded.token,groups:d.groups,email:d.contact.email,kind:revising?'revise':'new',appId:uploaded.appId||'',unit:d.unit,name:d.contact.name,phone:d.contact.phone,eventDate:d.eventDate||'',eventName:d.eventName,categories:d.categories.join('、')});
-        uploaded.notified=n.already?'already':'sent';s5.ok('通知信已寄出')}
+        uploaded.notified=n.daily?'daily':n.already?'already':'sent';s5.ok(n.daily?'今天已通知過承辦人，不再寄信':'通知信已寄出')}
       catch(e){s5.err(`通知信寄送失敗：${e.message}`);uploaded.notifyErr=e.message}}
   }catch(e){
     SB.close();$('submitBtn').disabled=false;
@@ -1826,7 +1827,7 @@ async function deliver(d,blob,res){
   let h=`<div class="notice ok">✓ 申請已送達公關中心，申請表${uploaded.photoCount?'與照片':''}已存入雲端資料夾。</div>`;
   if(uploaded.notified){
     const what=`申請表${uploaded.photoCount?`與照片 ${uploaded.photoCount} 張`:''}${uploaded.assetCount?`、素材 ${uploaded.assetCount} 個`:''}`;
-    h+=sentBox(d.groups,uploaded.notified==='already',what,d.contact.email,uploaded.appId);
+    h+=sentBox(d.groups,uploaded.notified==='daily'?'daily':uploaded.notified==='already',what,d.contact.email,uploaded.appId);
   }else{
     h+=`<div class="notice err">自動通知信未能寄出${uploaded.notifyErr?`（${esc(uploaded.notifyErr)}）`:''}，請改用下方按鈕寄信，並電話告知承辦人。</div>`;
     for(const g of d.groups)h+=mailLinks(CONFIG.ROUTES[g],`【新聞資訊上架申請】${d.unit}－${d.eventName}`,`公關中心您好：\n\n${d.unit}申請「${d.eventName}」新聞資訊上架，申請表與照片已存入公關中心雲端：\n${uploaded.url}\n\n聯絡人：${d.contact.name}　${d.contact.phone}　${d.contact.email}`,CONFIG.ROUTES[g].label,d.contact.email);
@@ -1852,7 +1853,7 @@ async function runFast(res){
     res.innerHTML=`<div class="notice info">正在寄送通知信給承辦人…</div>`;
     try{const n=await gas({action:'notify',folderId:uploaded.folderId,token:uploaded.token,groups:ftKinds(),email:val('ftEmail'),kind:'fast',
         unit:val('ftUnit'),name:val('ftName'),phone:val('ftPhone'),eventDate:val('ftDate'),appId:uploaded.appId||'',eventName:val('ftEvent'),photoCount:uploaded.photoCount});
-      res.innerHTML=sentBox(ftKinds(),!!n.already,`照片 ${uploaded.photoCount} 張`,val('ftEmail'));fastDone(res);return}
+      res.innerHTML=sentBox(ftKinds(),n.daily?'daily':!!n.already,`照片 ${uploaded.photoCount} 張`,val('ftEmail'));fastDone(res);return}
     catch(e){/* 改用手動寄信 */}
   }
   const subj=`【補傳照片】${val('ftUnit')}－${val('ftEvent')}`;
@@ -1896,6 +1897,7 @@ function notifySummary(d){
     ...(d.warnings&&d.warnings.length?[['系統檢核提醒',d.warnings.join('\n')]]:[])].filter(r=>r[1]);
 }
 function sentBox(groups,already,what,email,appId){
+  if(already==='daily')return `<div class="sent-box"><b>✓ 已送達公關中心</b>${appId?`<div class="appid">申請編號：<b>${esc(appId)}</b></div>`:''}<div>${what?`${what}已上傳至公關中心雲端。`:''}今天已經通知過承辦人，這次不再另外寄信；公關中心的清單會標示「已補件」。</div></div>`;
   return `<div class="sent-box"><b>${already?'✓ 通知信先前已寄出':'✓ 已寄送通知信給承辦人'}</b>`+(appId?`<div class="appid">申請編號：<b>${esc(appId)}</b>（補件或修改時用得到，通知信裡也有）</div>`:'')+
     `<div>${what?`${what}已上傳至公關中心雲端。`:''}${already?'更新後的申請表已存入同一資料夾。':`副本已寄到你的信箱${email?`（${esc(email)}）`:''}。`}</div>`+'</div>';
 }
@@ -1923,7 +1925,7 @@ async function fallback(d,res,append){
         const prevHTML=res.innerHTML;res.innerHTML=`<div class="notice info">正在寄送通知信給承辦人…</div>`;
         try{const n=await gas({action:'notify',folderId:uploaded.folderId,token:uploaded.token,docId:uploaded.docId||'',groups:d.groups,email:d.contact.email,kind:revising?'revise':'new',appId:uploaded.appId||'',
             unit:d.unit,name:d.contact.name,phone:d.contact.phone,eventDate:d.eventDate||'',eventName:d.eventName,categories:d.categories.join('、')});
-          uploaded.notified=n.already?'already':'sent'}
+          uploaded.notified=n.daily?'daily':n.already?'already':'sent'}
         catch(e){uploaded.notified='';uploaded.notifyErr=e.message}
         res.innerHTML=prevHTML;
       }
@@ -1931,7 +1933,7 @@ async function fallback(d,res,append){
     h=`<div class="notice info">✓ 申請表已下載。${uploaded&&uploaded.docSaved?'申請表也已存入公關中心雲端。':''}<a href="${url}" download="${name}.docx">⬇ 重新下載申請表（Word）</a>`;
   }catch(err){h=`<div class="notice err">申請表產生失敗：${esc(err.message)}，請重新整理頁面後再試。`}
   if(uploaded&&uploaded.notified){
-    h+=sentBox(d.groups,uploaded.notified==='already',`${uploaded.docSaved?'申請表':''}${uploaded.photoCount?`${uploaded.docSaved?'與':''}照片 ${uploaded.photoCount} 張`:''}${uploaded.assetCount?`、素材 ${uploaded.assetCount} 個`:''}`,d.contact.email,uploaded.appId);
+    h+=sentBox(d.groups,uploaded.notified==='daily'?'daily':uploaded.notified==='already',`${uploaded.docSaved?'申請表':''}${uploaded.photoCount?`${uploaded.docSaved?'與':''}照片 ${uploaded.photoCount} 張`:''}${uploaded.assetCount?`、素材 ${uploaded.assetCount} 個`:''}`,d.contact.email,uploaded.appId);
     h+='</div>';res.innerHTML=append?res.innerHTML+h:h;return;
   }
   const subj=`【新聞資訊上架申請】${d.unit}－${d.eventName}`;
@@ -2610,7 +2612,7 @@ function rvRender(){
   const today=todayISO();
   L.forEach(x=>{const el=document.createElement('div');el.className='rv-item';
     const late=x.eventDate&&x.eventDate<today&&(!x.status||x.status==='待審核');
-    el.innerHTML=`<div>${rvTags(x.categories)}<b>${esc(x.eventName)}</b>${x.unfinished?' <span class="rv-unfin" title="申請人未完成上傳">⚠</span>':''}<div class="rv-meta">${x.planned&&x.status!=='已上架'?`<b class="rv-plan">預定上架 ${esc(rocD(x.planned))}</b>｜`:''}${esc(x.appId)}｜${esc(x.unit)} ${esc(x.contact)}${x.categories?'｜'+esc(x.categories):''}${x.eventDate?`｜<span class="${late?'rv-late':''}">事件日 ${esc(rocD(x.eventDate))}${late?'（已過）':''}</span>`:''}｜收件 ${esc(rocD(x.created))}${x.follow?`｜補件 ${x.follow} 次`:''}${x.staff?`｜承辦 ${esc(x.staff)}`:''}${needAtt(x)&&!(rvAttWait(x)&&rvRole==='director')?'｜派員待指派':''}${x.pendingMail?'｜通知信待寄':''}${x.revPending?'｜<b class="rv-plan">修訂稿待申請單位確認</b>':x.revOk?'｜修訂稿已確認':''}${x.appPending?'｜<b class="rv-plan">申請單位送回修改稿</b>':''}${x.finalOk&&!x.finalLocked?'｜<b class="rv-ok">申請單位已確認可定稿</b>':x.askPending&&!x.finalLocked?'｜待申請單位最後確認':''}${x.finalLocked?'｜🔒 已定稿':''}${/稿件後補/.test(x.categories)&&x.status!=='已上架'&&x.status!=='不予上架'?'｜稿件待補':''}${hasSoc(x)&&x.status!=='不予上架'&&!rvProg(x)?(x.socialDate?`｜社群已發布 ${esc(rocD(x.socialDate))}`:'｜社群待發布'):''}${x.status==='已上架'?`${x.pubDate?`｜上架 ${esc(rocD(x.pubDate))}`:''}${x.pubLink?`｜<a href="${esc(x.pubLink)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🔗 上架連結</a>`:''}${x.archived?'｜📦 已歸檔':''}`:''}</div></div>${rvWaitConf(x)?`<span class="rv-wt ${rvWaitWhat(x)[1]}">${esc(rvWaitWhat(x)[0])}</span>`:''}<span class="rv-badge s-${esc(x.status||'待審核')}">${esc(x.status||'待審核')}</span>`;
+    el.innerHTML=`<div>${rvTags(x.categories)}<b>${esc(x.eventName)}</b>${x.unfinished?' <span class="rv-unfin" title="申請人未完成上傳">⚠</span>':''}<div class="rv-meta">${x.planned&&x.status!=='已上架'?`<b class="rv-plan">預定上架 ${esc(rocD(x.planned))}</b>｜`:''}${esc(x.appId)}｜${esc(x.unit)} ${esc(x.contact)}${x.categories?'｜'+esc(x.categories):''}${x.eventDate?`｜<span class="${late?'rv-late':''}">事件日 ${esc(rocD(x.eventDate))}${late?'（已過）':''}</span>`:''}｜收件 ${esc(rocD(x.created))}${x.follow?`｜補件 ${x.follow} 次`:''}${x.staff?`｜承辦 ${esc(x.staff)}`:''}${needAtt(x)&&!(rvAttWait(x)&&rvRole==='director')?'｜派員待指派':''}${x.pendingMail?'｜通知信待寄':''}${x.revPending?'｜<b class="rv-plan">修訂稿待申請單位確認</b>':x.revOk?'｜修訂稿已確認':''}${x.suppBack?`｜<b class="rv-supp">已補件 ${esc(x.suppBack)}</b>`:''}${x.appPending?'｜<b class="rv-plan">申請單位送回修改稿</b>':''}${x.finalOk&&!x.finalLocked?'｜<b class="rv-ok">申請單位已確認可定稿</b>':x.askPending&&!x.finalLocked?'｜待申請單位最後確認':''}${x.finalLocked?'｜🔒 已定稿':''}${/稿件後補/.test(x.categories)&&x.status!=='已上架'&&x.status!=='不予上架'?'｜稿件待補':''}${hasSoc(x)&&x.status!=='不予上架'&&!rvProg(x)?(x.socialDate?`｜社群已發布 ${esc(rocD(x.socialDate))}`:'｜社群待發布'):''}${x.status==='已上架'?`${x.pubDate?`｜上架 ${esc(rocD(x.pubDate))}`:''}${x.pubLink?`｜<a href="${esc(x.pubLink)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🔗 上架連結</a>`:''}${x.archived?'｜📦 已歸檔':''}`:''}</div></div>${rvWaitConf(x)?`<span class="rv-wt ${rvWaitWhat(x)[1]}">${esc(rvWaitWhat(x)[0])}</span>`:''}<span class="rv-badge s-${esc(x.status||'待審核')}">${esc(x.status||'待審核')}</span>`;
     if(rvAttWait(x)&&rvRole==='director'){const sug=rvOpLine(x,'派員建議');
       el.firstElementChild.insertAdjacentHTML('beforeend',`<div class="rv-att">🙋 待指派派員｜已審核${x.staff?`（${esc(x.staff)}）`:''}${x.pendingMail?'，通知信等指派後寄出':''}${sug?`｜承辦建議：${esc(sug)}`:''}</div>`)}
     const pg=rvProg(x);if(pg)el.firstElementChild.insertAdjacentHTML('beforeend',pg);
@@ -2763,6 +2765,7 @@ async function rvSave(){
   if(ex)extras.push(['校外稿',ex.value]);
   if(at)extras.push(['派員出席',at.value==='yes'?`派員（${val('rvAttWho')||'＿＿'}）`:'不派員（活動照片及出席媒體名單由申請單位提供）']);
   if($('rvSug'))extras.push(['派員建議',$('rvSug').checked?(val('rvSugWhy')||'建議派員'):'']);
+  if(!rvDone(rvCur)&&$('rvNotify')&&!$('rvNotify').checked&&!rvCur._opLocked&&!confirm('沒有勾選「寄信通知申請人審核結果」，申請人不會收到這次的審核結果。\n確定只存檔、不寄信嗎？'))return;
   $('rvSave').disabled=true;m.innerHTML='<div class="notice info">送出中…</div>';
   try{const j=await rvCall({action:'reviewsave',folderId:rvCur.folderId,received:val('rvRecv'),planned:val('rvPlan'),staff:val('rvStaff'),
       result:r,resultText:r==='return'?val('rvRet'):r==='supplement'?val('rvSup'):'',extras,attachEdits:!!(r==='edit'&&ED.saved&&$('rvAttach').checked),...(rvCur._opLocked?{add:$('rvMsgTxt').value.trim(),...($('opAmend')?{amend:$('opAmend').value.trim()}:{})}:{message:$('rvMsgTxt').value.trim()}),by:edAuthor(),note:val('rvNote'),notify:$('rvNotify').checked&&!$('rvNotify').disabled});
@@ -2901,7 +2904,7 @@ function edOpen(){
   $('edEdit').innerHTML=(ED.orig?'':'<div class="ed-note">這件申請沒有線上稿件。請先把原稿貼進下方並按「儲存修訂稿」，再重新開啟進行修改，系統才能比對出追蹤修訂。</div>')+
     ED_FIELDS.map(([k,n])=>`<label>${n}</label>${k==='body'?`<textarea id="ed_${k}" class="ed-main">${esc(cur[k]||'')}</textarea>`:`<input type="text" id="ed_${k}" value="${esc(cur[k]||'')}">`}`).join('')+
     ((cur.caps||[]).length?`<label>圖說</label>`+cur.caps.map((c,i)=>`<input type="text" class="ed-cap" data-i="${i}" value="${esc(c)}" placeholder="圖${i+1}" style="margin-bottom:6px">`).join(''):'')+
-    `<label>修改說明（選填，會放進給申請人的說明）</label><input type="text" id="ed_note" value="${esc((ED.saved&&ED.saved.note)||'')}" placeholder="例如：標題精簡、補上合作期程">`;
+    `<label>修改注記（選填）</label><input type="text" id="ed_note" value="${esc((ED.saved&&ED.saved.note)||'')}" placeholder="例如：標題精簡、補上合作期程">`;
   ED.view='edit';edTab();$('edDlg').showModal();
   $('edEdit').oninput=()=>edCount()}
 // 追蹤修訂的修訂者依登入的審核碼決定：新聞審核碼＝楊豐榮、主任審核碼＝主任、社群審核碼＝公關中心
