@@ -1706,8 +1706,8 @@ ${row('申請項目',d.categories.join('、'))}${row('校外稿理由',d.externa
 ${row('申請單位',d.unit)}${row('聯絡窗口',`${d.contact.name}／${d.contact.phone}／${d.contact.email}`)}${row('活動或成果名稱',d.eventName)}${row('事件日期',d.eventDate)}${row('事件地點',d.eventPlace)}
 ${row('新聞標題',d.title)}${row('事件亮點',d.highlights.map((h,i)=>`${i+1}. ${h}`).join('\n'))}${row('出席貴賓',d.guests)}${row('初稿內文',d.body)}${row('修改授權',d.auth+(d.authNote?'（'+d.authNote+'）':''))}
 ${row('活動流程',d.flow)}${row('活動結束時間',d.endTime)}${row('出席貴賓（採訪）',d.guests4)}${row('計畫名稱',d.project)}${row('採訪重點',d.focus.map((h,i)=>`${i+1}. ${h}`).join('\n'))}${row('現場聯絡人',d.site.name?`${d.site.name}／${d.site.phone}`:'')}
-${row('社群貼文',d.authSocial?'授權公關中心依新聞稿內容撰寫':'')}${row('發佈平台',d.platforms.join('、'))}${row('貼文內容',d.postText)}${row('相關連結',d.postLink)}${row('素材',d.assets)}
 ${row('照片連結',d.photoLink)}${row('圖說',d.figures.map(f=>`圖${f.no} ${f.caption}`).join('\n'))}
+${row('社群貼文',d.authSocial?'授權公關中心依新聞稿內容撰寫':'')}${row('發佈平台',d.platforms.join('、'))}${row('貼文內容',d.postText)}${row('相關連結',d.postLink)}${row('素材',d.assets)}
 ${row('系統檢核提醒',d.warnings.join('\n'))}
 </table>`;
 }
