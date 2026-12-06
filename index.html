@@ -2709,7 +2709,7 @@ async function rvOpen(folderId,jump){
       ${opt('supplement',`補件：<input type="text" id="rvSup" value="${rk==='supplement'?esc(rtxt):''}" placeholder="需補充的資料">`)}
       ${opt('edit','潤修：由公關中心潤修，回傳申請單位確認。')}
       <div id="rvEditBox" class="rv-edit-box ${rk==='edit'?'':'hidden'}"><button type="button" class="small" id="rvEditBtn">✏️ 修改稿件（追蹤修訂）</button><div id="rvEditInfo" class="hint" style="margin-top:6px"></div>
-        <label class="chk hidden" id="rvAttachWrap" style="margin-top:6px"><input type="checkbox" id="rvAttach" checked>審核結果信附上修訂稿連結（追蹤修訂版＋修訂後定稿，只開放給申請人檢視）</label></div>
+        <label class="chk hidden" id="rvAttachWrap" style="margin-top:6px"><input type="checkbox" id="rvAttach" checked>開放申請人在線上確認修訂稿（申請人從補件／修改連結就看得到；有寄信時，信中也會附連結）</label></div>
       ${opt('asis','照刊：依申請單位提供內容刊登。')}
       <div class="hint">「退回」未填刊登方式時，處理狀態記為「不予上架」；有填則記為「已審核」。</div></td></tr>
     ${isExt?`<tr><th>校外稿</th><td><label class="chk"><input type="radio" name="rvExt" value="同意發送對外媒體群組" ${ext==='同意發送對外媒體群組'?'checked':''}>同意發送對外媒體群組</label>　<label class="chk"><input type="radio" name="rvExt" value="改以校內稿刊登" ${ext==='改以校內稿刊登'?'checked':''}>改以校內稿刊登</label></td></tr>`:''}
