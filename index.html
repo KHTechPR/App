@@ -566,7 +566,7 @@ ins.rv-ap{background:#e0ebff;color:#1d4ed8;border-bottom:2px solid #3b82f6;text-
           <button type="button" class="linkbtn hidden" id="forgetMe">清除已儲存的資料</button>
           <span class="hint" id="rememberMsg"></span>
         </div></td></tr>
-      <tr><th>副本寄送<span class="hint">選填；例如單位主管</span></th><td><input type="text" id="ccList" placeholder="主管 Email，多位用逗號分隔，例如 chief@nkust.edu.tw, dean@nkust.edu.tw">
+      <tr><th>副本寄送<span class="hint">選填；例如單位主管</span></th><td><input type="text" id="ccList" placeholder="如需副本，請填 Email，多位用逗號分隔">
         <div class="cc-chips" id="ccChips"></div>
         <div class="hint">多位請用逗號「,」分隔，最多 5 位，限學校信箱。申請通知信、審核結果信、補件／修改通知會副本給這些人。</div></td></tr>
       <tr><th>* 活動或成果名稱</th><td><input type="text" id="eventName"></td></tr>
@@ -2606,7 +2606,7 @@ function nmBind(){const o=$('nmOpen');if(!o)return;o.onclick=e=>{e.preventDefaul
 /* 審核頁：副本寄送名單（可補填或修改） */
 function ccHtml(x){const L=x.cc||[];return `${L.length?L.map(esc).join('、'):'<span class="hint">（未填）</span>'} <a href="#" id="ccEdit">✏️ ${L.length?'修改':'補填'}</a>`}
 function ccBind(){const o=$('ccEdit');if(!o)return;o.onclick=e=>{e.preventDefault();const x=rvCur;
-  $('ccCell').innerHTML=`<input type="text" id="ccIn" value="${esc((x.cc||[]).join(', '))}" placeholder="主管 Email，多位用逗號分隔"><div class="cc-chips" id="ccChips2"></div>
+  $('ccCell').innerHTML=`<input type="text" id="ccIn" value="${esc((x.cc||[]).join(', '))}" placeholder="如需副本，請填 Email，多位用逗號分隔"><div class="cc-chips" id="ccChips2"></div>
 <button type="button" class="small" id="ccSave">儲存</button> <button type="button" class="linkbtn" id="ccCancel">取消</button> <span class="hint" id="ccMsg">限學校信箱，最多 5 位；之後的審核結果信會副本給這些人。</span>`;
   const chk=()=>{const L=ccSplit($('ccIn').value);$('ccChips2').innerHTML=L.map((y,i)=>isSchoolEmail(y)&&i<5?`<span class="cc ok">✓ ${esc(y)}</span>`:`<span class="cc bad">✗ ${esc(y)}</span>`).join('');return L};
   $('ccIn').oninput=chk;chk();$('ccCancel').onclick=()=>{$('ccCell').innerHTML=ccHtml(rvCur);ccBind()};
