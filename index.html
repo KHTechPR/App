@@ -2584,14 +2584,14 @@ function nmHtml(x){const a=x.nameAdj,L=x.final&&x.final.lock;
   return `<span class="${a?'nm-new':''}">${esc(x.eventName)}</span>${L?'':' <a href="#" id="nmOpen">✏️ 修改名稱</a>'}`+
     (a?`<div class="nm-log">原申請名稱：<del>${esc(a.orig)}</del>${a.hist.map(e=>`<br>${esc(e.at)} ${esc(e.by)}修改${e.reason?`：${esc(e.reason)}`:''}`).join('')}</div>`:'')}
 function nmBind(){const o=$('nmOpen');if(!o)return;o.onclick=e=>{e.preventDefault();const x=rvCur;
-  $('nmCell').innerHTML=`<input type="text" id="nmName" maxlength="100" value="${esc(x.eventName)}"><input type="text" id="nmWhy" maxlength="200" placeholder="修改理由（必填，例如：原名稱過於籠統）" style="margin-top:8px">
+  $('nmCell').innerHTML=`<input type="text" id="nmName" maxlength="100" value="${esc(x.eventName)}">
 <div class="hint" style="margin:6px 0">儲存後：申請紀錄試算表、審核清單、總覽卡、雲端資料夾名稱、定稿文件標題一起更新；申請人頁面也會顯示新名稱。不另寄信。</div>
 <button type="button" class="small" id="nmSave">儲存</button> <button type="button" class="linkbtn" id="nmCancel">取消</button> <span class="hint" id="nmMsg"></span>`;
   $('nmName').focus();$('nmCancel').onclick=()=>{$('nmCell').innerHTML=nmHtml(rvCur);nmBind()};
-  $('nmSave').onclick=async()=>{const name=$('nmName').value.trim(),why=$('nmWhy').value.trim();
-    if(!name){$('nmMsg').textContent='請填寫名稱';return}if(name===x.eventName){$('nmMsg').textContent='名稱沒有變動';return}if(!why){$('nmMsg').textContent='請填寫修改理由';$('nmWhy').focus();return}
+  $('nmSave').onclick=async()=>{const name=$('nmName').value.trim();
+    if(!name){$('nmMsg').textContent='請填寫名稱';return}if(name===x.eventName){$('nmMsg').textContent='名稱沒有變動';return}
     const b=$('nmSave');b.disabled=true;$('nmMsg').textContent='儲存中…';
-    try{const j=await rvCall({action:'reviewrename',folderId:x.folderId,name,reason:why,by:edAuthor()});if(!rvCur||rvCur.folderId!==x.folderId)return;
+    try{const j=await rvCall({action:'reviewrename',folderId:x.folderId,name,by:edAuthor()});if(!rvCur||rvCur.folderId!==x.folderId)return;
       rvCur.eventName=j.item.eventName;rvCur.nameAdj=j.item.nameAdj;const it=rvList.find(y=>y.folderId===x.folderId);if(it)it.eventName=j.item.eventName;
       $('nmCell').innerHTML=nmHtml(rvCur)+`<div class="notice ok" style="margin-top:6px">✓ 已修改名稱${j.folderRenamed?'，雲端資料夾也已改名':''}。</div>`;nmBind();
       const t=document.querySelector('#rvSumBox .rv-sum-t');if(t&&t.firstChild)t.firstChild.textContent=rvCur.eventName+' '}
@@ -2849,7 +2849,7 @@ async function rvSave(){
       const blob=await buildReviewDocx(j.item,{received:val('rvRecv'),planned:val('rvPlan'),staff:val('rvStaff'),result:r,resultText:r==='return'?val('rvRet'):r==='supplement'?val('rvSup'):'',extras,message:msgAll});
       await rvCall({action:'reviewfile',folderId:rvCur.folderId,data:await toB64(blob)})}
     catch(e){docMsg=`<br>⚠ 評估意見 Word 檔未能存入資料夾（${esc(e.message)}），請再按一次「送出審核結果」。`}
-    m.innerHTML=`<div class="notice ok">✓ 已儲存，處理狀態：<b>${esc(j.item.status)}</b>。已寫入申請紀錄試算表，${docMsg}${j.mailed?`已寄信通知申請人（${esc(j.item.email)}）。`:j.held?'這件有申請派員，通知信會在主任指派後寄出。':j.item.mailSkip==='daily'?'（今天已寄過通知信，僅存檔不寄信）':j.item.mailSkip==='nothing'?'（無新增說明，僅存檔不寄信）':$('rvNotify').checked?'（未寄信：申請人 Email 不是校內信箱或今日信件已達上限）':''}</div>`;
+    m.innerHTML=`<div class="notice ok">✓ 已儲存，處理狀態：<b>${esc(j.item.status)}</b>。${j.moved&&!j.moved.startsWith('（')?`雲端資料夾已移到「${esc(j.moved)}」。`:j.moved?'雲端資料夾已移回根資料夾。':''}已寫入申請紀錄試算表，${docMsg}${j.mailed?`已寄信通知申請人（${esc(j.item.email)}）。`:j.held?'這件有申請派員，通知信會在主任指派後寄出。':j.item.mailSkip==='daily'?'（今天已寄過通知信，僅存檔不寄信）':j.item.mailSkip==='nothing'?'（無新增說明，僅存檔不寄信）':$('rvNotify').checked?'（未寄信：申請人 Email 不是校內信箱或今日信件已達上限）':''}</div>`;
     opRender(msgAll)}
   catch(e){m.innerHTML=`<div class="notice err">儲存失敗：${esc(e.message)}</div>`}
   $('rvSave').disabled=false;if(rvDone(rvCur)&&!rvCur.pendingMail&&!rvCur._opLocked)$('rvNotify').checked=false}
