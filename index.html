@@ -429,6 +429,7 @@ ins.rv-ap{background:#e0ebff;color:#1d4ed8;border-bottom:2px solid #3b82f6;text-
 .rv-nav a.rv-ed{background:var(--brand,#1f3a8a);color:#fff;border-color:var(--brand,#1f3a8a);font-weight:700}
 .nm-new{color:#1d4ed8;font-weight:600}.nm-log{font-size:13px;color:#6b7280;margin-top:4px;line-height:1.7}.nm-log del{color:#9aa0aa}
 .cc-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.cc-chips:empty{display:none}.cc{font-size:13px;border-radius:12px;padding:1px 10px}.cc.ok{background:#e9f7ef;color:#0d5c32}.cc.bad{background:#fde7e7;color:#b42318}
+.rv-rej-prev{margin:-2px 0 6px 26px;color:#1e3a8a}.rv-rej-prev:empty{display:none}.opt-it{display:flex;gap:8px;align-items:center;margin:6px 0}.opt-it input{flex:1}.opt-mv{display:inline-flex;flex-direction:column;width:22px;text-align:center}.opt-mv button{border:0;background:none;cursor:pointer;font-size:10px;line-height:1;padding:1px;color:#475569}.opt-mv button:disabled{opacity:.25}.opt-x{border:0;background:none;color:#b42318;cursor:pointer;font-size:15px}
 </style>
 </head>
 <body>
@@ -784,7 +785,7 @@ ins.rv-ap{background:#e0ebff;color:#1d4ed8;border-bottom:2px solid #3b82f6;text-
   <div class="body">
     <table class="form grey">
       <tr><th>收件及上架</th><td>收件、預定上架日期及承辦人由公關中心填寫。上架日遇假日順延。審核後，公關中心會將評估意見另存一份 Word 檔於同一雲端資料夾，並寄信通知申請人。</td></tr>
-      <tr><th>評估結果</th><td>退回或改變刊登方式／補件／潤修／照刊</td></tr>
+      <tr><th>評估結果</th><td>退回／改變刊登方式／補件／潤修／照刊</td></tr>
       <tr><th>校外稿</th><td>同意發送對外媒體群組／改以校內稿刊登</td></tr>
       <tr><th>派員出席</th><td>派員／不派員（活動照片及出席媒體名單由申請單位提供）</td></tr>
     </table>
@@ -1119,13 +1120,19 @@ $('ftLookupBtn').onclick=async()=>{
 };
 /* ===== 給申請人的說明：寄出後鎖定，只能補充；補寄限制 ===== */
 const OP_AMEND_MS=10*60*1000;
-function rvRkOf(x){const r=x.result||'';return r.startsWith('退回')?'return':r.startsWith('補件')?'supplement':r.startsWith('潤修')?'edit':r.startsWith('照刊')?'asis':''}
+// 評估結果：reject＝退回（不予上架）、return＝改變刊登方式；舊資料「退回或改變刊登方式」有「改以」視為改變刊登方式，否則視為退回
+function rvRkOf(x){const r=x.result||'',f=((x.opinion||'').split('\n')[0]||'');
+  if(r.startsWith('改變刊登方式'))return 'return';if(r.startsWith('退回或改變'))return /改以.+?刊登/.test(f)?'return':'reject';
+  return r.startsWith('退回')?'reject':r.startsWith('補件')?'supplement':r.startsWith('潤修')?'edit':r.startsWith('照刊')?'asis':''}
+function rvRtxtOf(x,rk){const f=((x.opinion||'').split('\n')[0]||'');
+  return rk==='return'?((f.match(/改以(.+?)刊登/)||[])[1]||''):rk==='reject'?((f.match(/不予上架（(.+?)）/)||[])[1]||(f.startsWith('退回或改變')?'逾申請期限或已逾新聞時效':'')):rk==='supplement'?f.replace(/^補件：/,''):''}
+let RV_OPTS={reasons:['申請單位通知暫不發布','合作／保密案件，不宜公開','逾申請期限或已逾新聞時效','內容不符上架原則','重複申請']};
 function opState(x,msg){let h=(x.opHist||[]).slice();
   if(!h.length&&rvDone(x)&&msg&&!x.pendingMail)h=[{at:rocD(x.reviewed),by:x.staff||'公關中心',kind:'sent',result:x.result,text:msg,mailed:true,legacy:true}];
   return{h,locked:h.some(e=>e.mailed)}}
 function opRender(msg){
   const x=rvCur,cell=$('rvMsgCell');if(!cell||!x)return;const {h,locked}=opState(x,msg);x._opLocked=locked;x._rk=rvRkOf(x);
-  const ol=(x.opinion||'').split('\n');x._rtxt=x._rk==='return'?(((ol[0]||'').match(/改以(.+?)刊登/)||[])[1]||''):x._rk==='supplement'?(ol[0]||'').replace(/^補件：/,''):'';
+  x._rtxt=rvRtxtOf(x,x._rk);
   if(!locked){cell.innerHTML=`<textarea id="rvMsgTxt" style="min-height:70px" placeholder="選填；會寫在通知信中">${esc(msg||'')}</textarea>`}
   else{const last=h[h.length-1],canAmend=last&&!last.legacy&&last.ts&&Date.now()-Date.parse(last.ts)<OP_AMEND_MS;
     cell.innerHTML=`<div class="oph"><div class="h">🔒 已寄出的說明（不能修改，只能補充）</div>${h.map((e,i)=>`<div class="it"><span class="m">${esc(e.at)} ${esc(e.by||'')} ${e.kind==='sent'?'寄出':'補充'}${e.kind==='sent'&&e.result?'．評估結果：'+esc(String(e.result).split('：')[0]):''}${e.mailed?'':'（未寄信）'}${e.amended?'（已更正）':''}</span>${i===h.length-1&&canAmend?'　<button type="button" class="linkbtn" id="opAmendBtn">✏️ 更正（寄出 10 分鐘內可改，不另寄信）</button>':''}<br><span class="tx">${e.text?esc(e.text):'<span class="m">（只更新評估結果）</span>'}</span></div>`).join('')}</div>
@@ -1138,8 +1145,8 @@ function opRender(msg){
   opMailState()}
 function opMailState(){
   const x=rvCur;if(!x||!x._opLocked||!$('rvMailWhy'))return;
-  const r=(document.querySelector('[name=rvRes]:checked')||{}).value||'',t=r==='return'?val('rvRet'):r==='supplement'?val('rvSup'):'';
-  const add=($('rvMsgTxt').value||'').trim(),changed=r!==x._rk||((r==='return'||r==='supplement')&&t!==x._rtxt);
+  const r=(document.querySelector('[name=rvRes]:checked')||{}).value||'',t=rvResText(r);
+  const add=($('rvMsgTxt').value||'').trim(),changed=r!==x._rk||((r==='return'||r==='reject'||r==='supplement')&&t!==x._rtxt);
   const daily=(x.resentToday||0)>=1&&rvRole!=='director',cb=$('rvNotify'),ok=(add||changed)&&!daily;
   cb.disabled=!ok;if(!ok)cb.checked=false;cb.parentElement.style.color=ok?'':'#9aa0aa';
   $('rvMailWhy').textContent=daily?'今天已寄過通知信，這次僅存檔不寄信。':!(add||changed)?'若無新增說明或修改評估結果，僅存檔不寄信。':'需要通知申請人才勾選。'}
@@ -2606,6 +2613,23 @@ function ccBind(){const o=$('ccEdit');if(!o)return;o.onclick=e=>{e.preventDefaul
   $('ccSave').onclick=async()=>{const L=chk();if(L.some(y=>!isSchoolEmail(y))){$('ccMsg').textContent='只能填學校信箱（@nkust.edu.tw）';return}if(L.length>5){$('ccMsg').textContent='最多 5 位';return}
     $('ccSave').disabled=true;try{const j=await rvCall({action:'reviewcc',folderId:x.folderId,cc:L.join(',')});if(rvCur&&rvCur.folderId===x.folderId){rvCur.cc=j.cc;$('ccCell').innerHTML=ccHtml(rvCur)+' <span class="hint">✓ 已儲存</span>';ccBind()}}
     catch(err){$('ccSave').disabled=false;$('ccMsg').textContent='儲存失敗：'+err.message}}}}
+function rvResText(r){return r==='return'?val('rvRet'):r==='reject'?val('rvRej'):r==='supplement'?val('rvSup'):''}
+function rvRejBind(){const i=$('rvRej');if(!i)return;const up=()=>{const v=i.value.trim(),p=$('rvRejPrev');if(p)p.innerHTML=v?`申請人看到：退回：經評估不予上架（${esc(v)}）。如日後需發布，請重新提出申請。`:''};
+  i.oninput=()=>{const rr=document.querySelector('[name=rvRes][value=reject]');if(rr&&i.value)rr.checked=true;up()};up();
+  const e=$('rvOptEdit');if(e)e.onclick=ev=>{ev.preventDefault();optOpen()}}
+/* 退回原因選項：只有主任能編輯（新增、修改、刪除、調整順序） */
+function optOpen(){let L=RV_OPTS.reasons.slice();const d=$('optDlg')||(()=>{document.body.insertAdjacentHTML('beforeend','<dialog id="optDlg" class="pv-dlg" style="max-width:560px"><div class="pv-head"><b>退回原因選項</b><span class="hint">大家共用，只有主任能編輯</span><button type="button" class="dlg-x" id="optX">×</button></div><div class="pv-body" id="optBody"></div><div class="pv-foot"><span class="hint" id="optMsg"></span><button type="button" id="optCancel">取消</button><button type="button" class="pv-ok" id="optSave">儲存</button></div></dialog>');return $('optDlg')})();
+  const draw=()=>{$('optBody').innerHTML=L.map((t,i)=>`<div class="opt-it"><span class="opt-mv"><button type="button" data-u="${i}" ${i?'':'disabled'}>▲</button><button type="button" data-d="${i}" ${i<L.length-1?'':'disabled'}>▼</button></span><input type="text" data-i="${i}" value="${esc(t)}" maxlength="40"><button type="button" class="opt-x" data-x="${i}" title="刪除">✕</button></div>`).join('')+'<div class="opt-it"><span class="opt-mv">＋</span><input type="text" id="optNew" placeholder="新增選項" maxlength="40"></div>';
+    $('optBody').querySelectorAll('input[data-i]').forEach(x=>x.oninput=()=>L[+x.dataset.i]=x.value);
+    $('optBody').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{L.splice(+b.dataset.x,1);draw()});
+    $('optBody').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const i=+b.dataset.u;[L[i-1],L[i]]=[L[i],L[i-1]];draw()});
+    $('optBody').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const i=+b.dataset.d;[L[i+1],L[i]]=[L[i],L[i+1]];draw()});
+    $('optNew').onkeydown=e=>{if(e.key==='Enter'&&e.target.value.trim()){L.push(e.target.value.trim());draw();$('optNew').focus()}}};
+  draw();$('optMsg').textContent='';d.showModal();
+  $('optX').onclick=$('optCancel').onclick=()=>d.close();
+  $('optSave').onclick=async()=>{const nv=$('optNew').value.trim();if(nv)L.push(nv);const list=L.map(x=>x.trim()).filter(Boolean);if(!list.length){$('optMsg').textContent='至少要保留一個選項';return}
+    $('optSave').disabled=true;try{const j=await rvCall({action:'reviewopts',op:'set',reasons:list});RV_OPTS=j.opts;const dl=$('rvRejList');if(dl)dl.innerHTML=RV_OPTS.reasons.map(n=>`<option value="${esc(n)}">`).join('');d.close()}
+    catch(e){$('optMsg').textContent='儲存失敗：'+e.message}$('optSave').disabled=false}}
 function caHtml(x){
   const a=x.catAdj||{orig:caKnown(x.categories),hist:[],locked:false},cur=caKnown(x.categories),orig=a.orig||cur;
   const tag=(n,k)=>`<span class="ca-t ${k}">${esc(n)}</span>`;
@@ -2651,7 +2675,7 @@ async function rvCall(body){
   catch(e){if(/審核碼不正確/.test(e.message)){RV_ACTIVE='';try{localStorage.removeItem(RV_KEY)}catch{}$('rvPin').value='';rvShow('rvLogin');$('rvLoginMsg').textContent='審核碼不正確，請重新輸入。'}throw e}}
 async function rvLoad(){
   $('rvMsg').textContent='讀取中…';
-  try{const j=await rvCall({action:'reviewlist'});rvList=j.list;if(!rvRole0&&j.role==='social')rvTab='ok';rvRole0=1;rvRole=j.role||'staff';$('rvRoleTag').innerHTML=rvRole==='director'?'目前身分：<b>主任</b>':rvRole==='social'?'目前身分：<b>社群同仁</b>':'目前身分：新聞同仁';$('rvMsg').innerHTML=j.dirSet===false?'<div class="notice err">後端還沒設定主任審核碼（DIRECTOR_PIN），目前沒有人能決定派員、看待派員或刪除申請。請在 Apps Script 第 29 行填入後，用「新版本」部署。</div>':'';rvShow('rvListBox');rvRender();return true}
+  try{const j=await rvCall({action:'reviewlist'});rvList=j.list;if(j.opts&&j.opts.reasons)RV_OPTS=j.opts;if(!rvRole0&&j.role==='social')rvTab='ok';rvRole0=1;rvRole=j.role||'staff';$('rvRoleTag').innerHTML=rvRole==='director'?'目前身分：<b>主任</b>':rvRole==='social'?'目前身分：<b>社群同仁</b>':'目前身分：新聞同仁';$('rvMsg').innerHTML=j.dirSet===false?'<div class="notice err">後端還沒設定主任審核碼（DIRECTOR_PIN），目前沒有人能決定派員、看待派員或刪除申請。請在 Apps Script 第 29 行填入後，用「新版本」部署。</div>':'';rvShow('rvListBox');rvRender();return true}
   catch(e){$('rvMsg').textContent='讀取失敗：'+e.message;return false}}
 function rvRender(){
   if(rvTab==='att'&&rvRole!=='director')rvTab='pending';
@@ -2742,12 +2766,12 @@ async function rvOpen(folderId,jump){
   ldHide();
   $('rvMsg').textContent='';rvCur=j.item;const x=j.item;x._pc=j.photoCount;if(j.role)rvRole=j.role;const canAtt=rvRole==='director';
   try{history.replaceState(null,'','#review='+folderId)}catch{}
-  const rk=(x.result||'').startsWith('退回')?'return':(x.result||'').startsWith('補件')?'supplement':(x.result||'').startsWith('潤修')?'edit':(x.result||'').startsWith('照刊')?'asis':'';
+  const rk=rvRkOf(x);
   const opl=(x.opinion||'').split('\n'),firstLine=opl[0]||'';
   const ext=((opl.find(l=>l.startsWith('校外稿：'))||'').slice(4)),att=((opl.find(l=>l.startsWith('派員出席：'))||'').slice(5)),sug=((opl.find(l=>l.startsWith('派員建議：'))||'').slice(5));
   const msg=opl.slice(1).filter(l=>!/^(校外稿|派員出席|派員建議)：/.test(l)).join('\n');
   const isExt=/校外稿/.test(x.categories),isStaff=/請公關中心協助/.test(x.categories);
-  const rtxt=rk==='return'?((firstLine.match(/改以(.+?)刊登/)||[])[1]||''):rk==='supplement'?firstLine.replace(/^補件：/,''):'';
+  const rtxt=rvRtxtOf(x,rk);
   const opt=(k,html)=>`<label class="rv-opt"><input type="radio" name="rvRes" value="${k}" ${rk===k?'checked':''}> ${html}</label>`;
   $('rvDetail').innerHTML=`
   <p style="margin-top:0"><a href="#review" id="rvBack">← 回清單</a></p>
@@ -2777,13 +2801,15 @@ async function rvOpen(folderId,jump){
       <datalist id="rvStaffList">${RV_STAFF.map(n=>`<option value="${n}">`).join('')}</datalist>
       <div class="hint">可從選單點選，或直接輸入其他承辦人姓名。</div></td></tr>
     <tr><th>* 評估結果</th><td>
-      ${opt('return',`退回或改變刊登方式：逾申請期限或已逾新聞時效，改以<input type="text" id="rvRet" value="${rk==='return'?esc(rtxt):''}" placeholder="刊登方式（如 FB 貼文）">刊登。`)}
+      ${opt('reject',`<b>退回：經評估不予上架</b>，原因：<input type="text" id="rvRej" list="rvRejList" value="${rk==='reject'?esc(rtxt):''}" placeholder="點選或自行輸入" maxlength="60" autocomplete="off" style="max-width:300px"><datalist id="rvRejList">${RV_OPTS.reasons.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>${rvRole==='director'?' <a href="#" id="rvOptEdit" class="hint">⚙ 編輯選項</a>':''}`)}
+      <div class="hint rv-rej-prev" id="rvRejPrev"></div>
+      ${opt('return',`改變刊登方式：改以<input type="text" id="rvRet" value="${rk==='return'?esc(rtxt):''}" placeholder="刊登方式（如 FB 貼文）">刊登。`)}
       ${opt('supplement',`補件：<input type="text" id="rvSup" value="${rk==='supplement'?esc(rtxt):''}" placeholder="需補充的資料">`)}
       ${opt('edit','潤修：由公關中心潤修，回傳申請單位確認。')}
       <div id="rvEditBox" class="rv-edit-box ${rk==='edit'?'':'hidden'}"><button type="button" class="small" id="rvEditBtn">✏️ 修改稿件（追蹤修訂）</button><div id="rvEditInfo" class="hint" style="margin-top:6px"></div>
         <label class="chk hidden" id="rvAttachWrap" style="margin-top:6px"><input type="checkbox" id="rvAttach" checked>開放申請人在線上確認修訂稿（申請人從補件／修改連結就看得到；有寄信時，信中也會附連結）</label></div>
       ${opt('asis','照刊：依申請單位提供內容刊登。')}
-      <div class="hint">「退回」未填刊登方式時，處理狀態記為「不予上架」；有填則記為「已審核」。</div></td></tr>
+      <div class="hint">「退回」處理狀態記為「不予上架」，資料夾移到「退件」；「改變刊登方式」記為「已審核」。詳細經過請寫在「內部備註」。</div></td></tr>
     ${isExt?`<tr><th>校外稿</th><td><label class="chk"><input type="radio" name="rvExt" value="同意發送對外媒體群組" ${ext==='同意發送對外媒體群組'?'checked':''}>同意發送對外媒體群組</label>　<label class="chk"><input type="radio" name="rvExt" value="改以校內稿刊登" ${ext==='改以校內稿刊登'?'checked':''}>改以校內稿刊登</label></td></tr>`:''}
     ${isStaff?`<tr><th>派員出席</th><td>${canAtt?`${sug?`<div class="hint" style="margin-bottom:4px">承辦建議派員：${esc(sug)}</div>`:''}<label class="chk"><input type="radio" name="rvAtt" value="yes" ${att.startsWith('派員')?'checked':''}>派員</label><input type="text" id="rvAttWho" value="${esc((att.match(/^派員（(.*)）$/)||[])[1]||'')}" placeholder="出席同仁" style="display:inline-block;width:auto;min-width:140px;margin:0 12px 0 4px">
       <label class="chk"><input type="radio" name="rvAtt" value="no" ${att.startsWith('不派員')?'checked':''}>不派員（活動照片及出席媒體名單由申請單位提供）</label>`
@@ -2809,7 +2835,7 @@ async function rvOpen(folderId,jump){
     ${x.socialDate?'<p class="hint" style="margin-top:6px"><a href="#" id="rvSocUndo">取消標記</a></p>':''}<div class="hint" id="rvSocMsg"></div>`
   :`<p>${x.socialDate?`已發布（${esc(rocD(x.socialDate))}）${x.socialLink?`　<a href="${esc(x.socialLink)}" target="_blank" rel="noopener">貼文連結</a>`:''}`:'待發布'}</p>`}`:''}
   ${rvRole==='director'?`<div class="rv-danger"><button type="button" id="rvDel" class="rv-del-btn">🗑 刪除這件申請</button><span class="hint">試算表的這一列會刪除，雲端資料夾移到垃圾桶（30 天內可從 Drive 垃圾桶救回）。只有主任看得到這個按鈕。</span><div class="hint" id="rvDelMsg"></div></div>`:''}`;
-  caBind();nmBind();ccBind();RP={items:[],done:null,busy:false};rpRender();PS.fid=x.folderId;PS.locked=!!(x.final&&x.final.lock);fvRender(x.final,x.finalErr);RVW.sel=-1;RVW.plain=false;RVW.all=false;rvRevRender();psLoad().then(rvRevRender);opRender(msg);rvShow('rvDetail');window.scrollTo(0,0);rvAppBind();if(jump)setTimeout(()=>rvGo(jump),200);
+  caBind();nmBind();ccBind();rvRejBind();RP={items:[],done:null,busy:false};rpRender();PS.fid=x.folderId;PS.locked=!!(x.final&&x.final.lock);fvRender(x.final,x.finalErr);RVW.sel=-1;RVW.plain=false;RVW.all=false;rvRevRender();psLoad().then(rvRevRender);opRender(msg);rvShow('rvDetail');window.scrollTo(0,0);rvAppBind();if(jump)setTimeout(()=>rvGo(jump),200);
   if($('rvDel'))$('rvDel').onclick=async()=>{const x=rvCur,fid=x.folderId;
     const t=prompt(`確定要刪除這件申請嗎？\n「${x.eventName}」（${x.unit}）\n\n刪除後清單上就看不到這件，雲端資料夾會移到垃圾桶。\n請輸入申請編號 ${x.appId} 確認：`);
     if(t===null)return;if(t.trim()!==x.appId){$('rvDelMsg').textContent='申請編號不符，未刪除。';return}
@@ -2840,13 +2866,13 @@ async function rvSave(){
   if(!rvDone(rvCur)&&$('rvNotify')&&!$('rvNotify').checked&&!rvCur._opLocked&&!confirm('沒有勾選「寄信通知申請人審核結果」，申請人不會收到這次的審核結果。\n確定只存檔、不寄信嗎？'))return;
   $('rvSave').disabled=true;m.innerHTML='<div class="notice info">送出中…</div>';
   try{const j=await rvCall({action:'reviewsave',folderId:rvCur.folderId,received:val('rvRecv'),planned:val('rvPlan'),staff:val('rvStaff'),
-      result:r,resultText:r==='return'?val('rvRet'):r==='supplement'?val('rvSup'):'',extras,attachEdits:!!(r==='edit'&&ED.saved&&$('rvAttach').checked),...(rvCur._opLocked?{add:$('rvMsgTxt').value.trim(),...($('opAmend')?{amend:$('opAmend').value.trim()}:{})}:{message:$('rvMsgTxt').value.trim()}),by:edAuthor(),note:val('rvNote'),notify:$('rvNotify').checked&&!$('rvNotify').disabled});
+      result:r,resultText:rvResText(r),extras,attachEdits:!!(r==='edit'&&ED.saved&&$('rvAttach').checked),...(rvCur._opLocked?{add:$('rvMsgTxt').value.trim(),...($('opAmend')?{amend:$('opAmend').value.trim()}:{})}:{message:$('rvMsgTxt').value.trim()}),by:edAuthor(),note:val('rvNote'),notify:$('rvNotify').checked&&!$('rvNotify').disabled});
     const i=rvList.findIndex(x=>x.folderId===rvCur.folderId);if(i>=0)rvList[i]=j.item;rvCur=Object.assign(j.item,{final:rvCur.final});
     const msgAll=(j.item.opinion||'').split('\n').slice(1).filter(l=>!/^(校外稿|派員出席|派員建議)：/.test(l)).join('\n');
     $('rvDoneNote').innerHTML=rvDoneHtml(j.item);$('rvSave').textContent='更新審核結果';
     let docMsg='並在資料夾存一份「公關中心評估意見.docx」。';
     try{m.innerHTML='<div class="notice info">產生評估意見 Word 檔…</div>';
-      const blob=await buildReviewDocx(j.item,{received:val('rvRecv'),planned:val('rvPlan'),staff:val('rvStaff'),result:r,resultText:r==='return'?val('rvRet'):r==='supplement'?val('rvSup'):'',extras,message:msgAll});
+      const blob=await buildReviewDocx(j.item,{received:val('rvRecv'),planned:val('rvPlan'),staff:val('rvStaff'),result:r,resultText:rvResText(r),extras,message:msgAll});
       await rvCall({action:'reviewfile',folderId:rvCur.folderId,data:await toB64(blob)})}
     catch(e){docMsg=`<br>⚠ 評估意見 Word 檔未能存入資料夾（${esc(e.message)}），請再按一次「送出審核結果」。`}
     m.innerHTML=`<div class="notice ok">✓ 已儲存，處理狀態：<b>${esc(j.item.status)}</b>。${j.moved&&!j.moved.startsWith('（')?`雲端資料夾已移到「${esc(j.moved)}」。`:j.moved?'雲端資料夾已移回根資料夾。':''}已寫入申請紀錄試算表，${docMsg}${j.mailed?`已寄信通知申請人（${esc(j.item.email)}）。`:j.held?'這件有申請派員，通知信會在主任指派後寄出。':j.item.mailSkip==='daily'?'（今天已寄過通知信，僅存檔不寄信）':j.item.mailSkip==='nothing'?'（無新增說明，僅存檔不寄信）':$('rvNotify').checked?'（未寄信：申請人 Email 不是校內信箱或今日信件已達上限）':''}</div>`;
@@ -2898,7 +2924,7 @@ async function buildReviewDocx(x,f){
   body.insertBefore(mkP(''),h7);
   const box=(on,t)=>(on?'■ ':'□ ')+t, rt=f.resultText||'＿＿＿＿';
   setCell(cells(r[0])[1],[`收件：${roc(f.received)||'＿＿年＿＿月＿＿日'}`,`預定上架：${roc(f.planned)||'＿＿年＿＿月＿＿日'}　　承辦人：${f.staff||'＿＿＿＿'}`]);
-  setCell(cells(r[1])[1],[box(f.result==='return',`退回或改變刊登方式：逾申請期限或已逾新聞時效，改以${f.result==='return'?rt:'＿＿＿＿'}刊登。`),
+  setCell(cells(r[1])[1],[box(f.result==='reject',`退回：經評估不予上架${f.result==='reject'?`（${rt}）`:''}。`),box(f.result==='return',`改變刊登方式：改以${f.result==='return'?rt:'＿＿＿＿'}刊登。`),
     box(f.result==='supplement',`補件：${f.result==='supplement'?rt:'＿＿＿＿＿＿＿＿'}`),box(f.result==='edit','潤修：由公關中心潤修，回傳申請單位確認。'),box(f.result==='asis','照刊：依申請單位提供內容刊登。')]);
   const ex=(f.extras||[]).find(e=>e[0]==='校外稿'),at=(f.extras||[]).find(e=>e[0]==='派員出席');
   if(/校外稿/.test(x.categories))setCell(cells(r[2])[1],[`${box(ex&&ex[1].startsWith('同意'),'同意發送對外媒體群組')}　${box(ex&&ex[1].startsWith('改以'),'改以校內稿刊登')}`]);else drop(r[2]);
