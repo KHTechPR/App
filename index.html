@@ -427,6 +427,8 @@ ins.rv-ap{background:#e0ebff;color:#1d4ed8;border-bottom:2px solid #3b82f6;text-
 .rv-revst{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px dashed #cbd2e1;border-radius:10px;padding:9px 12px;background:#fafbfd;margin:0 0 8px}.rv-revst .sp{flex:1}
 .rv-pill{font-size:12.5px;border-radius:10px;padding:1px 9px;white-space:nowrap}.rv-pill.p1{background:#fff1d6;color:#7a4b00}.rv-pill.p2{background:#eef2f7;color:#475569}.rv-pill.p3{background:#e9f7ef;color:#0d5c32}
 .rv-nav a.rv-ed{background:var(--brand,#1f3a8a);color:#fff;border-color:var(--brand,#1f3a8a);font-weight:700}
+.nm-new{color:#1d4ed8;font-weight:600}.nm-log{font-size:13px;color:#6b7280;margin-top:4px;line-height:1.7}.nm-log del{color:#9aa0aa}
+.cc-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.cc-chips:empty{display:none}.cc{font-size:13px;border-radius:12px;padding:1px 10px}.cc.ok{background:#e9f7ef;color:#0d5c32}.cc.bad{background:#fde7e7;color:#b42318}
 </style>
 </head>
 <body>
@@ -547,9 +549,36 @@ ins.rv-ap{background:#e0ebff;color:#1d4ed8;border-bottom:2px solid #3b82f6;text-
 
 
 
-<!-- 一、申請項目 -->
+<!-- 一、基本資料 -->
 <section class="card main-only">
-  <h2>一、申請項目（可複選）</h2>
+  <h2>一、基本資料（* 為必填）</h2>
+  <div class="body">
+    <table class="form">
+      <tr><th>* 申請單位</th><td><input type="text" id="unit"></td></tr>
+      <tr><th>* 聯絡窗口</th><td><div class="row3">
+        <input type="text" id="cName" placeholder="姓名">
+        <input type="tel" id="cPhone" placeholder="分機／手機">
+        <input type="email" id="cEmail" placeholder="Email（@nkust.edu.tw）"></div>
+        <div class="remember">
+          <label class="chk"><input type="checkbox" id="rememberMe">記住申請單位與聯絡窗口，下次自動帶入</label>
+          <span class="hint">（只存在這台電腦的瀏覽器；公用電腦請勿勾選）</span>
+          <button type="button" class="linkbtn hidden" id="forgetMe">清除已儲存的資料</button>
+          <span class="hint" id="rememberMsg"></span>
+        </div></td></tr>
+      <tr><th>副本寄送<span class="hint">選填；例如單位主管</span></th><td><input type="text" id="ccList" placeholder="主管 Email，多位用逗號分隔，例如 chief@nkust.edu.tw, dean@nkust.edu.tw">
+        <div class="cc-chips" id="ccChips"></div>
+        <div class="hint">多位請用逗號「,」分隔，最多 5 位，限學校信箱。申請通知信、審核結果信、補件／修改通知會副本給這些人。</div></td></tr>
+      <tr><th>* 活動或成果名稱</th><td><input type="text" id="eventName"></td></tr>
+      <tr><th>事件日期<span class="hint">活動舉行日或成果擬公布日；無預定日期之成果報導免填</span></th>
+        <td><input type="date" id="eventDate"></td></tr>
+      <tr><th>事件地點<span class="hint">有活動者填寫</span></th><td><input type="text" id="eventPlace"></td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 二、申請項目 -->
+<section class="card main-only">
+  <h2>二、申請項目（可複選）</h2>
   <div class="body">
     <p class="hint">期限以日曆天計，自收件日（今天：<b id="today-label"></b>）起算；事件日指活動舉行日或成果擬公布日。</p>
     <details class="cat-group" id="grpNews"><summary>新聞稿件<span class="hint">校內稿、校外稿、無預定日期之成果報導</span><span class="grp-cnt" id="cntNews"></span></summary>
@@ -605,35 +634,11 @@ ins.rv-ap{background:#e0ebff;color:#1d4ed8;border-bottom:2px solid #3b82f6;text-
     </table></details>
     <div class="cat-group cat-note"><span class="cat-note-mark" aria-hidden="true">▶</span><span class="cat-note-title">榮譽肯定／校官網 Banner</span><span class="hint">請依「BC04 校官網首頁資訊刊登作業程序」，至 <a href="https://ws1.nkust.edu.tw/CCElecForm/" target="_blank" rel="noopener">電算中心電子表單申請系統</a> 登入後，選擇「校園網頁建置修改申請」提出。</span></div>
 
-  </div>
-</section>
-
-<!-- 二、基本資料 -->
-<section class="card main-only">
-  <h2>二、基本資料（* 為必填）</h2>
-  <div class="body">
-    <table class="form">
-      <tr><th>* 申請單位</th><td><input type="text" id="unit"></td></tr>
-      <tr><th>* 聯絡窗口</th><td><div class="row3">
-        <input type="text" id="cName" placeholder="姓名">
-        <input type="tel" id="cPhone" placeholder="分機／手機">
-        <input type="email" id="cEmail" placeholder="Email（@nkust.edu.tw）"></div>
-        <div class="remember">
-          <label class="chk"><input type="checkbox" id="rememberMe">記住申請單位與聯絡窗口，下次自動帶入</label>
-          <span class="hint">（只存在這台電腦的瀏覽器；公用電腦請勿勾選）</span>
-          <button type="button" class="linkbtn hidden" id="forgetMe">清除已儲存的資料</button>
-          <span class="hint" id="rememberMsg"></span>
-        </div></td></tr>
-      <tr><th>* 活動或成果名稱</th><td><input type="text" id="eventName"></td></tr>
-      <tr><th>事件日期<span class="hint">活動舉行日或成果擬公布日；無預定日期之成果報導免填</span></th>
-        <td><input type="date" id="eventDate"></td></tr>
-      <tr><th>事件地點<span class="hint">有活動者填寫</span></th><td><input type="text" id="eventPlace"></td></tr>
-    </table>
-    <div class="notice warn hidden" id="overdueBox">
+      <div class="notice warn hidden" id="overdueBox">
       <b>部分項目已逾申請期限</b>（<span id="overdueList"></span>）。依 BC03，逾申請期限或已逾新聞時效者，公關中心得退回或改以其他管道刊登。<br>
       <label class="chk"><input type="checkbox" id="overdueAck">我了解，仍要提出申請</label>
     </div>
-  </div>
+</div>
 </section>
 
 <!-- 三、新聞稿 -->
@@ -1602,6 +1607,8 @@ function check(){grpCount();try{autoPostStyle()}catch(e){}
   /* 基本資料 */
   [['unit','申請單位'],['cName','聯絡窗口姓名'],['cPhone','聯絡窗口分機／手機'],['cEmail','聯絡窗口 Email'],['eventName','活動或成果名稱']].forEach(([id,n])=>{if(c.length&&!val(id))E.push(`請填${n}`)});
   if(val('cEmail')&&!isSchoolEmail(val('cEmail')))E.push(SCHOOL_MSG);
+  { const cc=ccSplit(val('ccList'));ccChips(cc);const bad=cc.filter(x=>!isSchoolEmail(x));
+    if(bad.length)E.push(`副本寄送只能填學校信箱（@nkust.edu.tw）：${bad.join('、')}`);if(cc.length>5)E.push('副本寄送最多 5 位'); }
 
   /* 三、新聞稿 */
   if(needS3){
@@ -1716,7 +1723,7 @@ function toHTML(d){
   return `<h2 style="text-align:center">國立高雄科技大學 新聞資訊上架申請表</h2>
 <table border="1" cellpadding="6" style="border-collapse:collapse;width:100%;font-size:12pt">
 ${row('申請項目',d.categories.join('、'))}${row('校外稿理由',d.externalReason)}${row('協助項目',d.staffNeeds)}${row('成果報導類型',d.resultTypes.join('、'))}${row('預定發文日',d.postDate)}
-${row('申請單位',d.unit)}${row('聯絡窗口',`${d.contact.name}／${d.contact.phone}／${d.contact.email}`)}${row('活動或成果名稱',d.eventName)}${row('事件日期',d.eventDate)}${row('事件地點',d.eventPlace)}
+${row('申請單位',d.unit)}${row('聯絡窗口',`${d.contact.name}／${d.contact.phone}／${d.contact.email}`)}${row('副本寄送',ccSplit(val('ccList')).filter(isSchoolEmail).slice(0,5).join('、'))}${row('活動或成果名稱',d.eventName)}${row('事件日期',d.eventDate)}${row('事件地點',d.eventPlace)}
 ${row('新聞標題',d.title)}${row('事件亮點',d.highlights.map((h,i)=>`${i+1}. ${h}`).join('\n'))}${row('出席貴賓',d.guests)}${row('初稿內文',d.body)}${row('修改授權',d.auth+(d.authNote?'（'+d.authNote+'）':''))}
 ${row('活動流程',d.flow)}${row('活動結束時間',d.endTime)}${row('出席貴賓（採訪）',d.guests4)}${row('計畫名稱',d.project)}${row('採訪重點',d.focus.map((h,i)=>`${i+1}. ${h}`).join('\n'))}${row('現場聯絡人',d.site.name?`${d.site.name}／${d.site.phone}`:'')}
 ${row('照片連結',d.photoLink)}${row('圖說',d.figures.map(f=>`圖${f.no} ${f.caption}`).join('\n'))}
@@ -1816,7 +1823,7 @@ async function deliver(d,blob,res){
     try{await gas({action:'file',folderId:uploaded.folderId,token:uploaded.token,name:'申請資料.json',mimeType:'application/json',data:b64text(JSON.stringify(snapshot()))})}catch(e){}
     // 5. 通知信
     if(CONFIG.AUTO_NOTIFY&&!uploaded.notified){const s5=step('寄送通知信給承辦人');
-      try{const n=await gas({action:'notify',folderId:uploaded.folderId,token:uploaded.token,groups:d.groups,email:d.contact.email,kind:revising?'revise':'new',appId:uploaded.appId||'',unit:d.unit,name:d.contact.name,phone:d.contact.phone,eventDate:d.eventDate||'',eventName:d.eventName,categories:d.categories.join('、')});
+      try{const n=await gas({action:'notify',folderId:uploaded.folderId,token:uploaded.token,groups:d.groups,email:d.contact.email,kind:revising?'revise':'new',appId:uploaded.appId||'',unit:d.unit,name:d.contact.name,phone:d.contact.phone,eventDate:d.eventDate||'',eventName:d.eventName,categories:d.categories.join('、'),cc:ccSplit(val('ccList')).filter(isSchoolEmail).slice(0,5).join(',')});
         uploaded.notified=n.daily?'daily':n.already?'already':'sent';s5.ok(n.daily?'今天已通知過承辦人，不再寄信':'通知信已寄出')}
       catch(e){s5.err(`通知信寄送失敗：${e.message}`);uploaded.notifyErr=e.message}}
   }catch(e){
@@ -1936,7 +1943,7 @@ async function fallback(d,res,append){
       if(CONFIG.AUTO_NOTIFY){
         const prevHTML=res.innerHTML;res.innerHTML=`<div class="notice info">正在寄送通知信給承辦人…</div>`;
         try{const n=await gas({action:'notify',folderId:uploaded.folderId,token:uploaded.token,docId:uploaded.docId||'',groups:d.groups,email:d.contact.email,kind:revising?'revise':'new',appId:uploaded.appId||'',
-            unit:d.unit,name:d.contact.name,phone:d.contact.phone,eventDate:d.eventDate||'',eventName:d.eventName,categories:d.categories.join('、')});
+            unit:d.unit,name:d.contact.name,phone:d.contact.phone,eventDate:d.eventDate||'',eventName:d.eventName,categories:d.categories.join('、'),cc:ccSplit(val('ccList')).filter(isSchoolEmail).slice(0,5).join(',')});
           uploaded.notified=n.daily?'daily':n.already?'already':'sent'}
         catch(e){uploaded.notified='';uploaded.notifyErr=e.message}
         res.innerHTML=prevHTML;
@@ -2008,6 +2015,8 @@ async function finishPictures(zip){
 function wRepl(el,from,to){const ts=[...el.getElementsByTagNameNS(WNS,'t')],all=ts.map(t=>t.textContent).join(''),at=all.indexOf(from);if(at<0)return false;
   let pos=0,left=from.length,done=false;for(const t of ts){const tx=t.textContent,st=pos,en=pos+tx.length;pos=en;if(en<=at||left<=0)continue;
     const a=Math.max(0,at-st),n=Math.min(tx.length-a,left);t.textContent=tx.slice(0,a)+(done?'':to)+tx.slice(a+n);done=true;left-=n}return true}
+function swapBasicCats(sec){const A=sec['一、'],B=sec['二、'];if(!A||!B||!A.els.length||!B.els.length)return;
+  wRepl(A.els[0],'一、','二、');wRepl(B.els[0],'二、','一、');const anchor=A.els[0],par=anchor.parentNode;B.els.forEach(el=>par.insertBefore(el,anchor))}
 function swapPhotoSocial(sec){const S5=sec['五、'],S6=sec['六、'];
   if(S5&&S5.els.length){wRepl(S5.els[0],'五、','六、');S5.els.forEach(el=>{[...el.getElementsByTagNameNS(WNS,'p')].concat(el.localName==='p'?[el]:[]).forEach(pp=>wRepl(pp,'第六項','第五項'))})}
   if(S6&&S6.els.length)wRepl(S6.els[0],'六、','五、');
@@ -2106,6 +2115,7 @@ async function buildDocx(d){
   }else dropSection('六、');
   // 照片及圖說排在社群素材前面：Word 申請表也一起對調並重新編號（五、照片及圖說／六、社群素材）
   swapPhotoSocial(sec);
+  swapBasicCats(sec);   // 基本資料排在申請項目前面（2026-12-19）
 
   // 七、公關中心評估意見：申請表不含此項，由公關中心在審核頁填寫後另存「公關中心評估意見.docx」
   dropSection('七、');
@@ -2364,7 +2374,10 @@ $('aiSocialApply').onclick=()=>{
 
 /* ===== 記住申請人資訊（瀏覽器 localStorage） ===== */
 const ME_KEY='nkust-pr-applicant';
-const ME_FIELDS=['unit','cName','cPhone','cEmail'];
+const ME_FIELDS=['unit','cName','cPhone','cEmail','ccList'];
+/* 副本寄送：逗號分隔，即時檢查 */
+function ccSplit(v){return [...new Set(String(v||'').split(/[,，;；\s]+/).map(x=>x.trim()).filter(Boolean))]}
+function ccChips(list){const el=$('ccChips');if(!el)return;el.innerHTML=list.map((x,i)=>isSchoolEmail(x)&&i<5?`<span class="cc ok">✓ ${esc(x)}</span>`:`<span class="cc bad">✗ ${esc(x)}${i>=5?'（超過 5 位）':'（限 @nkust.edu.tw）'}</span>`).join('')}
 function meSave(){if(!$('rememberMe').checked)return;
   try{localStorage.setItem(ME_KEY,JSON.stringify(Object.fromEntries(ME_FIELDS.map(k=>[k,val(k)]))));$('forgetMe').classList.remove('hidden')}catch{}}
 function meForget(){try{localStorage.removeItem(ME_KEY)}catch{}$('forgetMe').classList.add('hidden')}
@@ -2467,6 +2480,7 @@ function applyTickerRows(rows){
 var touched=new Set(),showAll=false;
 const box=el=>el?.closest('td')||el;
 const MARKS=[
+  [/副本寄送/,()=>[$('ccList')]],
   [/尚未填寫圖說/,()=>[...document.querySelectorAll('#capList .cap')].filter((c,i)=>items[i]&&items[i].photo&&!items[i].caption.trim())],
   [/原申請項目/,()=>[box(document.querySelector('[name=ftKind]'))]],
   [/^請填申請單位/,()=>[isFast()?$('ftUnit'):$('unit')]],
@@ -2565,6 +2579,33 @@ const CA_ALL=['校內稿','校外稿','採訪通知','請公關中心協助','�
 const caKnown=s=>CA_ALL.filter(n=>String(s||'').includes(n));
 const caShort=n=>n.replace(/^FB\/IG /,'').replace('無預定日期之成果報導','成果報導');
 const CA_ROLE={director:['主任','d'],staff:['新聞',''],social:['社群','']};
+/* ===== 修改案件名稱（2026-12-19a）：新聞、社群、主任都可以改；定稿後不能改；雲端資料夾一起改名 ===== */
+function nmHtml(x){const a=x.nameAdj,L=x.final&&x.final.lock;
+  return `<span class="${a?'nm-new':''}">${esc(x.eventName)}</span>${L?'':' <a href="#" id="nmOpen">✏️ 修改名稱</a>'}`+
+    (a?`<div class="nm-log">原申請名稱：<del>${esc(a.orig)}</del>${a.hist.map(e=>`<br>${esc(e.at)} ${esc(e.by)}修改${e.reason?`：${esc(e.reason)}`:''}`).join('')}</div>`:'')}
+function nmBind(){const o=$('nmOpen');if(!o)return;o.onclick=e=>{e.preventDefault();const x=rvCur;
+  $('nmCell').innerHTML=`<input type="text" id="nmName" maxlength="100" value="${esc(x.eventName)}"><input type="text" id="nmWhy" maxlength="200" placeholder="修改理由（必填，例如：原名稱過於籠統）" style="margin-top:8px">
+<div class="hint" style="margin:6px 0">儲存後：申請紀錄試算表、審核清單、總覽卡、雲端資料夾名稱、定稿文件標題一起更新；申請人頁面也會顯示新名稱。不另寄信。</div>
+<button type="button" class="small" id="nmSave">儲存</button> <button type="button" class="linkbtn" id="nmCancel">取消</button> <span class="hint" id="nmMsg"></span>`;
+  $('nmName').focus();$('nmCancel').onclick=()=>{$('nmCell').innerHTML=nmHtml(rvCur);nmBind()};
+  $('nmSave').onclick=async()=>{const name=$('nmName').value.trim(),why=$('nmWhy').value.trim();
+    if(!name){$('nmMsg').textContent='請填寫名稱';return}if(name===x.eventName){$('nmMsg').textContent='名稱沒有變動';return}if(!why){$('nmMsg').textContent='請填寫修改理由';$('nmWhy').focus();return}
+    const b=$('nmSave');b.disabled=true;$('nmMsg').textContent='儲存中…';
+    try{const j=await rvCall({action:'reviewrename',folderId:x.folderId,name,reason:why,by:edAuthor()});if(!rvCur||rvCur.folderId!==x.folderId)return;
+      rvCur.eventName=j.item.eventName;rvCur.nameAdj=j.item.nameAdj;const it=rvList.find(y=>y.folderId===x.folderId);if(it)it.eventName=j.item.eventName;
+      $('nmCell').innerHTML=nmHtml(rvCur)+`<div class="notice ok" style="margin-top:6px">✓ 已修改名稱${j.folderRenamed?'，雲端資料夾也已改名':''}。</div>`;nmBind();
+      const t=document.querySelector('#rvSumBox .rv-sum-t');if(t&&t.firstChild)t.firstChild.textContent=rvCur.eventName+' '}
+    catch(err){b.disabled=false;$('nmMsg').textContent='儲存失敗：'+err.message}}}}
+/* 審核頁：副本寄送名單（可補填或修改） */
+function ccHtml(x){const L=x.cc||[];return `${L.length?L.map(esc).join('、'):'<span class="hint">（未填）</span>'} <a href="#" id="ccEdit">✏️ ${L.length?'修改':'補填'}</a>`}
+function ccBind(){const o=$('ccEdit');if(!o)return;o.onclick=e=>{e.preventDefault();const x=rvCur;
+  $('ccCell').innerHTML=`<input type="text" id="ccIn" value="${esc((x.cc||[]).join(', '))}" placeholder="主管 Email，多位用逗號分隔"><div class="cc-chips" id="ccChips2"></div>
+<button type="button" class="small" id="ccSave">儲存</button> <button type="button" class="linkbtn" id="ccCancel">取消</button> <span class="hint" id="ccMsg">限學校信箱，最多 5 位；之後的審核結果信會副本給這些人。</span>`;
+  const chk=()=>{const L=ccSplit($('ccIn').value);$('ccChips2').innerHTML=L.map((y,i)=>isSchoolEmail(y)&&i<5?`<span class="cc ok">✓ ${esc(y)}</span>`:`<span class="cc bad">✗ ${esc(y)}</span>`).join('');return L};
+  $('ccIn').oninput=chk;chk();$('ccCancel').onclick=()=>{$('ccCell').innerHTML=ccHtml(rvCur);ccBind()};
+  $('ccSave').onclick=async()=>{const L=chk();if(L.some(y=>!isSchoolEmail(y))){$('ccMsg').textContent='只能填學校信箱（@nkust.edu.tw）';return}if(L.length>5){$('ccMsg').textContent='最多 5 位';return}
+    $('ccSave').disabled=true;try{const j=await rvCall({action:'reviewcc',folderId:x.folderId,cc:L.join(',')});if(rvCur&&rvCur.folderId===x.folderId){rvCur.cc=j.cc;$('ccCell').innerHTML=ccHtml(rvCur)+' <span class="hint">✓ 已儲存</span>';ccBind()}}
+    catch(err){$('ccSave').disabled=false;$('ccMsg').textContent='儲存失敗：'+err.message}}}}
 function caHtml(x){
   const a=x.catAdj||{orig:caKnown(x.categories),hist:[],locked:false},cur=caKnown(x.categories),orig=a.orig||cur;
   const tag=(n,k)=>`<span class="ca-t ${k}">${esc(n)}</span>`;
@@ -2713,7 +2754,9 @@ async function rvOpen(folderId,jump){
   <div id="rvSumBox">${rvSumHtml(x,j)}</div>
   <h3 style="margin:14px 0 8px" id="rvInfoSec">申請資料</h3>
   <table class="form" style="margin-bottom:12px">
+    <tr><th>活動或成果名稱</th><td id="nmCell">${nmHtml(x)}</td></tr>
     <tr><th>申請單位</th><td>${esc(x.unit)}　${esc(x.contact)}　<a href="mailto:${esc(x.email)}">${esc(x.email)}</a></td></tr>
+    <tr><th>副本寄送</th><td id="ccCell">${ccHtml(x)}</td></tr>
     <tr><th>申請項目</th><td id="caCell">${caHtml(x)}</td></tr>
     ${x.revPending||x.revConfirm?`<tr><th>修訂稿確認</th><td>${x.revPending?'<b class="rv-plan">待申請單位確認</b> <span class="hint">申請人可從補件／修改連結逐處接受或拒絕</span>':`✅ ${esc(x.revConfirm)}`}</td></tr>`:''}
     <tr><th>事件日期</th><td>${esc(rocD(x.eventDate))||'—'}　<span class="hint">申請送出：${esc(rocD(x.created))}${x.follow?`；補件／修改 ${x.follow} 次`:''}</span></td></tr>
@@ -2766,7 +2809,7 @@ async function rvOpen(folderId,jump){
     ${x.socialDate?'<p class="hint" style="margin-top:6px"><a href="#" id="rvSocUndo">取消標記</a></p>':''}<div class="hint" id="rvSocMsg"></div>`
   :`<p>${x.socialDate?`已發布（${esc(rocD(x.socialDate))}）${x.socialLink?`　<a href="${esc(x.socialLink)}" target="_blank" rel="noopener">貼文連結</a>`:''}`:'待發布'}</p>`}`:''}
   ${rvRole==='director'?`<div class="rv-danger"><button type="button" id="rvDel" class="rv-del-btn">🗑 刪除這件申請</button><span class="hint">試算表的這一列會刪除，雲端資料夾移到垃圾桶（30 天內可從 Drive 垃圾桶救回）。只有主任看得到這個按鈕。</span><div class="hint" id="rvDelMsg"></div></div>`:''}`;
-  caBind();RP={items:[],done:null,busy:false};rpRender();PS.fid=x.folderId;PS.locked=!!(x.final&&x.final.lock);fvRender(x.final,x.finalErr);RVW.sel=-1;RVW.plain=false;RVW.all=false;rvRevRender();psLoad().then(rvRevRender);opRender(msg);rvShow('rvDetail');window.scrollTo(0,0);rvAppBind();if(jump)setTimeout(()=>rvGo(jump),200);
+  caBind();nmBind();ccBind();RP={items:[],done:null,busy:false};rpRender();PS.fid=x.folderId;PS.locked=!!(x.final&&x.final.lock);fvRender(x.final,x.finalErr);RVW.sel=-1;RVW.plain=false;RVW.all=false;rvRevRender();psLoad().then(rvRevRender);opRender(msg);rvShow('rvDetail');window.scrollTo(0,0);rvAppBind();if(jump)setTimeout(()=>rvGo(jump),200);
   if($('rvDel'))$('rvDel').onclick=async()=>{const x=rvCur,fid=x.folderId;
     const t=prompt(`確定要刪除這件申請嗎？\n「${x.eventName}」（${x.unit}）\n\n刪除後清單上就看不到這件，雲端資料夾會移到垃圾桶。\n請輸入申請編號 ${x.appId} 確認：`);
     if(t===null)return;if(t.trim()!==x.appId){$('rvDelMsg').textContent='申請編號不符，未刪除。';return}
