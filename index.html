@@ -58,6 +58,14 @@ label.chk input{margin-top:5px}
 .counter.bad{color:var(--err)}.counter.ok{color:var(--ok)}
 .notice{border-radius:8px;padding:10px 12px;margin:8px 0;font-size:14.5px}
 .notice.info{background:var(--brand-soft)}
+.pr-mk{outline:2px solid #34a865!important;background:#f3fbf6!important}.pr-tag{display:inline-block;font-size:12px;color:#0d5c32;background:#dcf3e4;border-radius:10px;padding:1px 8px;margin:4px 6px 0 0}
+.pr-diff{font-size:13px;color:#4b5563;margin-top:4px;line-height:1.7;background:#fafafa;border:1px dashed #d1d5db;border-radius:6px;padding:4px 8px;white-space:pre-wrap}
+.pr-diff del,del.pr-d{color:#b42318;background:#fde8e6}.pr-diff ins,ins.pr-i{color:#0d5c32;background:#dcf3e4;text-decoration:underline}
+body.pr-hide .pr-note{display:none}body.pr-hide .pr-mk{outline:none!important;background:inherit!important}
+.pr-tg{display:inline-flex;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;margin-top:8px;vertical-align:middle}.pr-tg span{padding:4px 12px;font-size:13px;cursor:pointer;background:#fff}.pr-tg .on{background:#1e3a8a;color:#fff}
+.mg{border:2px solid #e8a317;background:#fffaf0;border-radius:10px;padding:14px 16px;margin:10px 0;font-size:14px;line-height:1.7}.mg h4{margin:0 0 6px;color:#9a5b00}
+.mg table{width:100%;border-collapse:collapse;margin-top:8px;background:#fff}.mg td,.mg th{border:1px solid #e5e7eb;padding:6px 8px;vertical-align:top;font-size:13px;white-space:pre-wrap}.mg th{background:#f9fafb;text-align:left;white-space:normal}
+.mg .ok{color:#0d5c32}.mg label{display:block;white-space:nowrap}.mg .mg-n{color:#9a5b00;font-size:12px}
 .notice.ok{background:#e6f4ea;color:#1e6b34}
 .notice.warn{background:var(--warn-soft);color:#5c3b00}
 .notice.err{background:var(--err-soft);color:#6d1712}
@@ -990,6 +998,7 @@ function renderItems(){
     box.appendChild(row)});
   const n=items.filter(x=>x.photo).length;
   $('photoCount').textContent=n?`已選 ${n} 張照片`:'';
+  try{if(revising&&revising.pr)setTimeout(prMark,0)}catch(e){}
 }
 $('photoFiles').addEventListener('change',async e=>{
   const fs=[...e.target.files];e.target.value='';
@@ -1490,6 +1499,7 @@ function snapshot(){
     if(el.type==='checkbox'||el.type==='radio'){const k=el.id||(el.dataset.cat?'cat:'+el.dataset.cat:(el.name?el.name+':'+el.value:''));if(k&&k!=='mode:new'&&k!=='mode:fast')c[k]=el.checked}
     else if(el.id)v[el.id]=el.value});
   return {v,c,items:items.map(x=>({caption:x.caption,cloud:x.cloud||''})),
+    prBase:revising&&revising.pr?{at:revising.pr.at,text:revising.pr.text}:undefined,
     meta:{appId:(revising||uploaded||{}).appId||'',unit:val('unit'),contact:val('cName'),email:val('cEmail'),eventName:val('eventName'),categories:catNames().join('、')}};
 }
 function restore(d){
@@ -1501,12 +1511,35 @@ function restore(d){
   items=(d.items||[]).map(x=>({photo:null,caption:x.caption||'',cloud:x.cloud||''}));if(!items.length)items=[{photo:null,caption:''}];
   renderItems();
 }
+/* 修改原申請：公關中心修訂稿已開放時，直接載入修訂後的版本（2026-12-26a） */
+function prApply(d,pr){d.v=d.v||{};ED_FIELDS.forEach(([k])=>{if(pr.text[k]!=null)d.v[k]=pr.text[k]});
+  (d.items||[]).forEach((x,i)=>{if(x&&(pr.text.caps||[])[i]!=null)x.caption=pr.text.caps[i]})}
+function prDiffHtml(a,b){return diffText(a||'',b||'').map(([o,t])=>o===0?esc(t):o<0?`<del>${esc(t)}</del>`:`<ins>${esc(t)}</ins>`).join('')}
+function prMark(){const pr=revising&&revising.pr;if(!pr)return;document.querySelectorAll('.pr-note').forEach(e=>e.remove());document.querySelectorAll('.pr-mk').forEach(e=>e.classList.remove('pr-mk'));
+  const put=(el,a,b)=>{if(!el||String(a||'')===String(b||''))return;el.classList.add('pr-mk');const w=document.createElement('div');w.className='pr-note';
+    w.innerHTML=`<span class="pr-tag">✏️ 公關中心已修訂</span><div class="pr-diff">${prDiffHtml(a,b)}</div>`;el.after(w)};
+  ED_FIELDS.forEach(([k])=>put($(k),pr.base[k],pr.text[k]));
+  document.querySelectorAll('.cap').forEach((el,i)=>{const a=(pr.base.caps||[])[i],b=(pr.text.caps||[])[i];if(String(a||'')===String(b||''))return;el.classList.add('pr-mk');
+    const w=document.createElement('div');w.className='pr-note';w.innerHTML=`<span class="pr-tag">✏️ 公關中心已修訂</span><div class="pr-diff">${prDiffHtml(a,b)}</div>`;
+    const ct=el.nextElementSibling&&el.nextElementSibling.classList.contains('counter')?el.nextElementSibling:el;ct.after(w)})}
+function prBanner(){const pr=revising.pr;
+  setTimeout(()=>document.querySelectorAll('#reviseBanner .pr-tg span').forEach(b=>b.onclick=()=>{document.querySelectorAll('#reviseBanner .pr-tg span').forEach(x=>x.classList.toggle('on',x===b));document.body.classList.toggle('pr-hide',b.dataset.v==='hide')}),0);
+  return `✏️ <b>正在修改原申請：${esc(revising.eventName)}</b>${revising.appId?'（編號 '+esc(revising.appId)+'）':''}<br>公關中心${pr.at?'於 '+esc(String(pr.at).replace(/^\d{4}\//,'').replace(/:\d{2}$/,''))+' ':''}已修訂您的稿件。<b>下方內容已是修訂後的版本</b>，請直接在這個版本上修改；綠框是公關中心改過的欄位，框下方顯示改了哪裡（<ins class="pr-i">綠色</ins>新增、<del class="pr-d">刪除線</del>拿掉）。如果想改回原文，直接改回即可，系統會記為「改回原文」。原先上傳的照片已在雲端，不需要重新上傳。<br><span class="pr-tg"><span class="on" data-v="show">顯示修訂處</span><span data-v="hide">只看修訂後</span></span> <button type="button" class="small" id="reviseCancel">取消修改</button>`}
+// 送出時：比對哪些公關修改被改回原文（橘框）、申請人另外改了幾處（藍色）
+function prSegs(A,B){const g=[];diffText(A,B).forEach(([o,t])=>{if(o===0){g.push({eq:t});return}let L=g[g.length-1];if(!L||L.eq!=null){L={d:'',i:''};g.push(L)}if(o<0)L.d+=t;else L.i+=t});return g}
+function prSyncCalc(){const pr=revising&&revising.pr;if(!pr)return null;const rej=[];let n=0;
+  const build=(g,rv)=>g.map((x,j)=>x.eq!=null?x.eq:rv[j]?x.d:x.i).join(''),cost=(a,b)=>diffText(a,b).reduce((s,[o,t])=>s+(o?t.length:0),0);
+  ED_FIELDS.forEach(([k,name])=>{const A=String(pr.base[k]||''),B=String(pr.text[k]||''),C=val(k),g=prSegs(A,B),rv={};let best=cost(B,C);
+    g.forEach((x,j)=>{if(x.eq!=null)return;rv[j]=1;const c=cost(build(g,rv),C);if(c<best)best=c;else delete rv[j]});
+    g.forEach((x,j)=>{if(rv[j])rej.push([name,x.d,x.i])});
+    n+=diffText(build(g,rv),C).filter(x=>x[0]).length});
+  return {at:pr.at,rej:rej.slice(0,50),n}}
 async function startRevise(){
   const res=$('result');res.innerHTML='<div class="notice info">正在載入原申請內容…</div>';
   try{const j=await gas({action:'loaddata',folderId:bound.folderId,token:bound.token,purpose:'revise'});
-    revising={...bound};restore(j.data);
+    revising={...bound,pr:j.pr||null};if(j.pr)prApply(j.data,j.pr);restore(j.data);if(j.pr)prMark();
     document.querySelector('[name=mode][value=new]').checked=true;setMode();
-    $('reviseBanner').innerHTML=`✏️ <b>正在修改原申請：${esc(revising.eventName)}</b>${revising.appId?'（編號 '+esc(revising.appId)+'）':''}<br>原本的內容已載入，可直接修改。原先上傳的照片已在雲端，不需要重新上傳，也可以再加新照片。改好後按右側「送出修訂版申請」，系統會存入同一個資料夾並通知承辦人。<button type="button" class="linkbtn" id="reviseCancel">取消修改</button>`;
+    $('reviseBanner').innerHTML=j.pr?prBanner():`✏️ <b>正在修改原申請：${esc(revising.eventName)}</b>${revising.appId?'（編號 '+esc(revising.appId)+'）':''}<br>原本的內容已載入，可直接修改。原先上傳的照片已在雲端，不需要重新上傳，也可以再加新照片。改好後按右側「送出修訂版申請」，系統會存入同一個資料夾並通知承辦人。<button type="button" class="linkbtn" id="reviseCancel">取消修改</button>`;
     $('reviseBanner').classList.remove('hidden');$('reviseCancel').onclick=()=>location.reload();
     $('submitBtn').textContent='送出修訂版申請';res.innerHTML='';window.scrollTo({top:0,behavior:'smooth'});check();
   }catch(e){res.innerHTML=`<div class="notice err">無法載入原申請：${esc(e.message)}</div>`}
@@ -1830,7 +1863,7 @@ async function deliver(d,blob,res){
     try{await gas({action:'file',folderId:uploaded.folderId,token:uploaded.token,name:'申請資料.json',mimeType:'application/json',data:b64text(JSON.stringify(snapshot()))})}catch(e){}
     // 5. 通知信
     if(CONFIG.AUTO_NOTIFY&&!uploaded.notified){const s5=step('寄送通知信給承辦人');
-      try{const n=await gas({action:'notify',folderId:uploaded.folderId,token:uploaded.token,groups:d.groups,email:d.contact.email,kind:revising?'revise':'new',appId:uploaded.appId||'',unit:d.unit,name:d.contact.name,phone:d.contact.phone,eventDate:d.eventDate||'',eventName:d.eventName,categories:d.categories.join('、'),cc:ccSplit(val('ccList')).filter(isSchoolEmail).slice(0,5).join(',')});
+      try{const n=await gas({action:'notify',folderId:uploaded.folderId,token:uploaded.token,groups:d.groups,email:d.contact.email,kind:revising?'revise':'new',prSync:revising&&revising.pr?prSyncCalc():null,appId:uploaded.appId||'',unit:d.unit,name:d.contact.name,phone:d.contact.phone,eventDate:d.eventDate||'',eventName:d.eventName,categories:d.categories.join('、'),cc:ccSplit(val('ccList')).filter(isSchoolEmail).slice(0,5).join(',')});
         uploaded.notified=n.daily?'daily':n.already?'already':'sent';s5.ok(n.daily?'今天已通知過承辦人，不再寄信':'通知信已寄出')}
       catch(e){s5.err(`通知信寄送失敗：${e.message}`);uploaded.notifyErr=e.message}}
   }catch(e){
@@ -1949,7 +1982,7 @@ async function fallback(d,res,append){
       catch(e){uploaded.docSaved=false}
       if(CONFIG.AUTO_NOTIFY){
         const prevHTML=res.innerHTML;res.innerHTML=`<div class="notice info">正在寄送通知信給承辦人…</div>`;
-        try{const n=await gas({action:'notify',folderId:uploaded.folderId,token:uploaded.token,docId:uploaded.docId||'',groups:d.groups,email:d.contact.email,kind:revising?'revise':'new',appId:uploaded.appId||'',
+        try{const n=await gas({action:'notify',folderId:uploaded.folderId,token:uploaded.token,docId:uploaded.docId||'',groups:d.groups,email:d.contact.email,kind:revising?'revise':'new',prSync:revising&&revising.pr?prSyncCalc():null,appId:uploaded.appId||'',
             unit:d.unit,name:d.contact.name,phone:d.contact.phone,eventDate:d.eventDate||'',eventName:d.eventName,categories:d.categories.join('、'),cc:ccSplit(val('ccList')).filter(isSchoolEmail).slice(0,5).join(',')});
           uploaded.notified=n.daily?'daily':n.already?'already':'sent'}
         catch(e){uploaded.notified='';uploaded.notifyErr=e.message}
@@ -2689,7 +2722,7 @@ function rvRender(){
   const today=todayISO();
   L.forEach(x=>{const el=document.createElement('div');el.className='rv-item';
     const late=x.eventDate&&x.eventDate<today&&(!x.status||x.status==='待審核');
-    el.innerHTML=`<div>${rvTags(x.categories)}<b>${esc(x.eventName)}</b>${x.unfinished?' <span class="rv-unfin" title="申請人未完成上傳">⚠</span>':''}<div class="rv-meta">${x.planned&&x.status!=='已上架'?`<b class="rv-plan">預定上架 ${esc(rocD(x.planned))}</b>｜`:''}${esc(x.appId)}｜${esc(x.unit)} ${esc(x.contact)}${x.categories?'｜'+esc(x.categories):''}${x.eventDate?`｜<span class="${late?'rv-late':''}">事件日 ${esc(rocD(x.eventDate))}${late?'（已過）':''}</span>`:''}｜收件 ${esc(rocD(x.created))}${x.follow?`｜補件 ${x.follow} 次`:''}${x.staff?`｜承辦 ${esc(x.staff)}`:''}${needAtt(x)&&!(rvAttWait(x)&&rvRole==='director')?'｜派員待指派':''}${x.pendingMail?'｜通知信待寄':''}${x.revPending?'｜<b class="rv-plan">修訂稿待申請單位確認</b>':x.revOk?'｜修訂稿已確認':''}${x.suppBack?`｜<b class="rv-supp">已補件 ${esc(x.suppBack)}</b>`:''}${x.appPending?'｜<b class="rv-plan">申請單位送回修改稿</b>':''}${x.finalOk&&!x.finalLocked?'｜<b class="rv-ok">申請單位已確認可定稿</b>':x.askPending&&!x.finalLocked?'｜待申請單位最後確認':''}${x.finalLocked?'｜🔒 已定稿':''}${/稿件後補/.test(x.categories)&&x.status!=='已上架'&&x.status!=='不予上架'?'｜稿件待補':''}${hasSoc(x)&&x.status!=='不予上架'&&!rvProg(x)?(x.socialDate?`｜社群已發布 ${esc(rocD(x.socialDate))}`:'｜社群待發布'):''}${x.status==='已上架'?`${x.pubDate?`｜上架 ${esc(rocD(x.pubDate))}`:''}${x.pubLink?`｜<a href="${esc(x.pubLink)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🔗 上架連結</a>`:''}${x.archived?'｜📦 已歸檔':''}`:''}</div></div>${rvWaitConf(x)?`<span class="rv-wt ${rvWaitWhat(x)[1]}">${esc(rvWaitWhat(x)[0])}</span>`:''}<span class="rv-badge s-${esc(x.status||'待審核')}">${esc(x.status||'待審核')}</span>`;
+    el.innerHTML=`<div>${rvTags(x.categories)}<b>${esc(x.eventName)}</b>${x.unfinished?' <span class="rv-unfin" title="申請人未完成上傳">⚠</span>':''}<div class="rv-meta">${x.planned&&x.status!=='已上架'?`<b class="rv-plan">預定上架 ${esc(rocD(x.planned))}</b>｜`:''}${esc(x.appId)}｜${esc(x.unit)} ${esc(x.contact)}${x.categories?'｜'+esc(x.categories):''}${x.eventDate?`｜<span class="${late?'rv-late':''}">事件日 ${esc(rocD(x.eventDate))}${late?'（已過）':''}</span>`:''}｜收件 ${esc(rocD(x.created))}${x.follow?`｜補件 ${x.follow} 次`:''}${x.staff?`｜承辦 ${esc(x.staff)}`:''}${needAtt(x)&&!(rvAttWait(x)&&rvRole==='director')?'｜派員待指派':''}${x.pendingMail?'｜通知信待寄':''}${x.revPending?'｜<b class="rv-plan">修訂稿待申請單位確認</b>':x.revOk?'｜修訂稿已確認':''}${x.suppBack?`｜<b class="rv-supp">已補件 ${esc(x.suppBack)}</b>`:''}${x.appPending?'｜<b class="rv-plan">申請單位送回修改稿</b>':''}${x.mergePending?'｜<b class="rv-plan">申請人送出新版・待合併</b>':''}${x.finalOk&&!x.finalLocked?'｜<b class="rv-ok">申請單位已確認可定稿</b>':x.askPending&&!x.finalLocked?'｜待申請單位最後確認':''}${x.finalLocked?'｜🔒 已定稿':''}${/稿件後補/.test(x.categories)&&x.status!=='已上架'&&x.status!=='不予上架'?'｜稿件待補':''}${hasSoc(x)&&x.status!=='不予上架'&&!rvProg(x)?(x.socialDate?`｜社群已發布 ${esc(rocD(x.socialDate))}`:'｜社群待發布'):''}${x.status==='已上架'?`${x.pubDate?`｜上架 ${esc(rocD(x.pubDate))}`:''}${x.pubLink?`｜<a href="${esc(x.pubLink)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🔗 上架連結</a>`:''}${x.archived?'｜📦 已歸檔':''}`:''}</div></div>${rvWaitConf(x)?`<span class="rv-wt ${rvWaitWhat(x)[1]}">${esc(rvWaitWhat(x)[0])}</span>`:''}<span class="rv-badge s-${esc(x.status||'待審核')}">${esc(x.status||'待審核')}</span>`;
     if(rvAttWait(x)&&rvRole==='director'){const sug=rvOpLine(x,'派員建議');
       el.firstElementChild.insertAdjacentHTML('beforeend',`<div class="rv-att">🙋 待指派派員｜已審核${x.staff?`（${esc(x.staff)}）`:''}${x.pendingMail?'，通知信等指派後寄出':''}${sug?`｜承辦建議：${esc(sug)}`:''}</div>`)}
     const pg=rvProg(x);if(pg)el.firstElementChild.insertAdjacentHTML('beforeend',pg);
@@ -2719,6 +2752,8 @@ function rvRevStatus(){const el=$('rvRevSt'),x=rvCur;if(!el||!x)return;const rt=
   const loaded=ED.folderId===x.folderId,hasText=!loaded||!!(ED.orig&&(ED.orig.body||ED.orig.title))||!!ED.saved;
   let pill,cls,msg,btn='✏️ 修改稿件';
   if(L){pill='已定稿';cls='p3';msg='定稿後不能再修改稿件。';btn=''}
+  else if(rt.merge){pill='申請人送出了新版本・請合併';cls='p1';msg='您的修訂稿是依舊版內容改的，請在下方比對後按「套用並開啟修改稿件」。';btn=''}
+  else if(rt.revApp){let r={};try{r=JSON.parse(rt.revApp)}catch(e){}pill='申請人已在修訂稿上再修改';cls='p3';msg=`${esc(r.at||'')}．文字 ${r.n||0} 處${r.rej?`、改回原文 ${r.rej} 處`:''}${r.caps?`、圖說 ${r.caps} 處`:''}。藍色是申請人修改、橘框是改回原文；再修改稿件會以這個版本為底。`}
   else if(rt.appPending){pill='申請單位送回修改稿・請確認';cls='p1';msg='綠色是公關中心修改、藍色是申請單位修改；按下方「接受」或「接受後再修訂」。';btn=''}
   else if(!pr&&!(loaded&&ED.saved)){pill='尚未修訂';cls='p2';msg=hasText?'目前是申請人的原稿。':'這件申請沒有線上稿件，可開啟後貼上稿件再修改。';btn='✏️ 開始修改稿件'}
   else if(!(rt.editSent||x.revPending||x.revOk||rt.appAcc)){const s=loaded&&ED.saved;pill='已存修訂稿・尚未開放給申請人';cls='p1';
@@ -2732,9 +2767,39 @@ function rvRevStatus(){const el=$('rvRevSt'),x=rvCur;if(!el||!x)return;const rt=
 async function edOpenSafe(){const x=rvCur;if(!x)return;if(ED.folderId!==x.folderId||(!ED.orig&&!ED.saved&&!ED.tried)){ldShow('讀取稿件中…');try{await edLoad(x.folderId)}finally{ldHide()}}edOpen()}
 function rvRevRender(){rvRevStatus();const el=$('rvRevWrap'),x=rvCur;if(!el||!x)return;const rt=x.rt||{},L=x.final&&x.final.lock;
   const tail=rt.appPending&&x.appEdit?`<div id="rvAppSec" class="rvw-acts"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="rc-ok" id="rvAppAcc">✓ 接受申請單位的修改</button><button type="button" class="small" id="rvAppRe">✏️ 接受後再修訂</button><span class="hint" id="rvAppMsg"></span></div><div class="hint" style="margin-top:4px">接受後：申請資料、定稿文件、照片與圖說一併更新。</div></div>`:'<div id="rvAppSec"></div>';
-  el.innerHTML=revHtml(x.revlog,{who:'staff',id:'rvRevBox',created:x.created,photos:PS.fid===x.folderId?PS.list.map(p=>({id:p.id,thumb:p.thumb,cap:p.cap,name:p.name})):[],
+  el.innerHTML=(rt.merge&&!L?'<div id="rvMergeSec"><div class="mg"><span class="hint">比對申請人新版本中…</span></div></div>':'')+revHtml(x.revlog,{who:'staff',id:'rvRevBox',created:x.created,photos:PS.fid===x.folderId?PS.list.map(p=>({id:p.id,thumb:p.thumb,cap:p.cap,name:p.name})):[],
     state:rt.appPending?'待公關中心確認':x.revPending?'待申請單位確認':rt.ask&&!rt.finalOk?'待申請單位最後檢視':L?'已定稿':'',tail});
-  revBind(el,rvRevRender);rvAppBind()}
+  revBind(el,rvRevRender);rvAppBind();if(rt.merge&&!L)mgRender()}
+/* 申請人在公關修訂後送出新版本：三方合併（底稿 → 公關修訂／申請人新版）（2026-12-26a） */
+function mgHunks(a,b){const H=[];let p=0,prev=0;diffText(a,b).forEach(([o,t])=>{const n=t.length;
+  if(o===0)p+=n;else if(o<0){H.push({s:p,e:p+n,r:''});p+=n}else{const L=H[H.length-1];if(prev<0&&L&&L.e===p)L.r=t;else H.push({s:p,e:p,r:t})}prev=o});return H}
+function mg3(base,mine,theirs){base=String(base||'');mine=String(mine||'');theirs=String(theirs||'');
+  if(mine===theirs||theirs===base)return {t:mine,c:0};if(mine===base)return {t:theirs,c:0};
+  const all=mgHunks(base,mine).map(h=>({...h,w:'m'})).concat(mgHunks(base,theirs).map(h=>({...h,w:'t'}))).sort((x,y)=>x.s-y.s||x.e-y.e);
+  const G=[];all.forEach(h=>{const g=G[G.length-1];if(g&&(h.s<g.e||(h.s===g.e&&(h.s===h.e||g.s===g.e)))){g.hs.push(h);g.e=Math.max(g.e,h.e)}else G.push({s:h.s,e:h.e,hs:[h]})});
+  const ap=(hs,s,e)=>{let o='',p=s;hs.forEach(h=>{o+=base.slice(p,h.s)+h.r;p=h.e});return o+base.slice(p,e)};
+  let out='',p=0,c=0;G.forEach(g=>{out+=base.slice(p,g.s);const m=g.hs.filter(h=>h.w==='m'),t=g.hs.filter(h=>h.w==='t');
+    if(!m.length)out+=ap(t,g.s,g.e);else if(!t.length)out+=ap(m,g.s,g.e);else{const a=ap(m,g.s,g.e),b=ap(t,g.s,g.e);if(a!==b)c++;out+=b}p=g.e});
+  return {t:out+base.slice(p),c}}
+function mgRows(){const b=(ED.merge&&ED.merge.base)||{},m=(ED.saved&&ED.saved.text)||{},t=ED.orig||{};const R=[];
+  ED_FIELDS.forEach(([k,n])=>R.push({k,n,b:String(b[k]||''),m:String(m[k]||''),t:String(t[k]||'')}));
+  (t.caps||[]).forEach((c,i)=>R.push({k:'cap'+i,i,n:`圖${i+1} 圖說`,b:String((b.caps||[])[i]||''),m:String((m.caps||[])[i]!=null?m.caps[i]:((b.caps||[])[i]||'')),t:String(c||'')}));
+  return R.filter(r=>r.m!==r.b||r.t!==r.b)}
+async function mgRender(){const box=$('rvMergeSec'),x=rvCur;if(!box||!x)return;
+  if(ED.folderId!==x.folderId||!ED.tried)await edLoad(x.folderId);if(!$('rvMergeSec')||rvCur!==x)return;
+  if(!ED.merge||!ED.saved){$('rvMergeSec').innerHTML='';return}
+  const rows=mgRows(),dh=(a,c,cls)=>a===c?'<span class="hint">沒改</span>':revDiffHtml(a,c,cls);
+  $('rvMergeSec').innerHTML=`<div class="mg"><h4>⚠️ 申請人在您修訂後，送出了新版本（${esc(ED.merge.at||'')}）</h4>您的修訂稿是依舊版內容改的。系統已逐欄比對：
+<table><tr><th style="width:84px">欄位</th><th>申請人新版（藍）</th><th>您的修訂（綠）</th><th style="width:170px">處理</th></tr>${rows.map(r=>{let act;
+  if(r.m===r.b)act='<span class="ok">✓ 自動採用申請人新版</span>';else if(r.t===r.b)act='<span class="ok">✓ 自動保留您的修訂</span>';else if(r.m===r.t)act='<span class="ok">✓ 兩邊相同</span>';
+  else{const g=mg3(r.b,r.m,r.t);act=`<label><input type="radio" name="mg_${r.k}" value="merge" checked> 合併兩邊（建議）</label>${g.c?`<div class="mg-n">有 ${g.c} 處兩邊改到同一段，合併時先用申請人的</div>`:''}<label><input type="radio" name="mg_${r.k}" value="t"> 用申請人新版</label><label><input type="radio" name="mg_${r.k}" value="m"> 保留我的修訂</label>`}
+  return `<tr><td>${esc(r.n)}</td><td>${dh(r.b,r.t,'rv-ap')}</td><td>${dh(r.b,r.m,'rv-pr')}</td><td>${act}</td></tr>`}).join('')||'<tr><td colspan="4" class="hint">兩邊的文字沒有差異。</td></tr>'}</table>
+<div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="rc-ok" id="mgApply">套用並開啟修改稿件</button><span class="hint">兩邊都改了同一欄才需要您選。套用後會開啟修改稿件，確認無誤按「儲存修訂稿」，修訂稿就會以申請人新版為底；申請人之後看到的也是這一版。</span></div></div>`;
+  $('mgApply').onclick=()=>{const t=JSON.parse(JSON.stringify(ED.orig||{})),m=(ED.saved&&ED.saved.text)||{};t.caps=(t.caps||[]).slice();
+    ED_FIELDS.forEach(([k])=>t[k]=String(t[k]||''));
+    mgRows().forEach(r=>{let v;if(r.m===r.b)v=r.t;else if(r.t===r.b||r.m===r.t)v=r.m;else{const c=(document.querySelector(`[name="mg_${r.k}"]:checked`)||{}).value||'merge';v=c==='t'?r.t:c==='m'?r.m:mg3(r.b,r.m,r.t).t}
+      if(r.i!=null)t.caps[r.i]=v;else t[r.k]=v});
+    ED.saved=Object.assign({},ED.saved,{text:t,note:(ED.saved&&ED.saved.note)||''});edOpen()}}
 function rvAppHtml(x){const rt=x.rt||{},a=x.appEdit;
   if(!rt.appPending||!a)return rt.appAcc?`<div class="hint" style="margin:0 0 6px">✓ 已接受申請單位送回的修改（${esc(new Date(rt.appAcc).toLocaleString('zh-TW',{hour12:false,timeZone:'Asia/Taipei'}))}）</div>`:'';
   const f=ED_FIELDS.map(([k,n])=>{const d=diffText((a.base||{})[k],(a.final||{})[k]);if(!d.some(z=>z[0]))return'';
@@ -2983,9 +3048,9 @@ const ED={orig:null,edits:null,saved:null,view:'edit',folderId:''};
 const ED_FIELDS=[['title','新聞標題'],['hl1','重點 1'],['hl2','重點 2'],['hl3','重點 3'],['body','內文']];
 function edFromData(d){const v=(d&&d.v)||{};const o={};ED_FIELDS.forEach(([k])=>o[k]=String(v[k]||''));o.caps=((d&&d.items)||[]).map(x=>String(x.caption||''));return o}
 async function edLoad(folderId){
-  ED.orig=null;ED.edits=null;ED.saved=null;ED.tried=false;ED.folderId=folderId;if($('rvEditInfo'))$('rvEditInfo').textContent='讀取稿件中…';
+  ED.orig=null;ED.edits=null;ED.saved=null;ED.merge=null;ED.tried=false;ED.folderId=folderId;if($('rvEditInfo'))$('rvEditInfo').textContent='讀取稿件中…';
   try{const j=await rvCall({action:'reviewdata',folderId});
-    ED.orig=j.data?edFromData(j.data):null;ED.confirm=j.confirm||null;ED.edits=j.edits&&j.edits.text?j.edits:null;
+    ED.orig=j.data?edFromData(j.data):null;ED.confirm=j.confirm||null;ED.merge=j.merge||null;ED.edits=j.edits&&j.edits.text?j.edits:null;
     if(ED.edits){ED.saved=ED.edits;if(!ED.orig&&ED.edits.orig)ED.orig=ED.edits.orig}
     ED.tried=true;edInfo();rvRevStatus()}catch(e){$('rvEditInfo').textContent='稿件讀取失敗：'+e.message}}
 function edInfo(){
@@ -3087,7 +3152,7 @@ async function edSave(){
     await rvCall({action:'reviewfile',folderId:ED.folderId,name:'公關修訂稿.json',data:b64text(JSON.stringify(rec))});
     ED.saved=rec;edInfo();$('edDlg').close();
     if(rvCur&&rvCur.folderId===ED.folderId){const L=rvCur.revlog=(rvCur.revlog||[]).slice();if(L.length&&L[L.length-1].k==='pr')L.pop();L.push({k:'pr',at:rec.at,by:rec.by,base:rec.orig||{},text:rec.text,note:rec.note});
-      if(rvCur.rt){rvCur.rt.editSent='';}rvCur.revPending=false;rvCur.revOk=false;RVW.sel=-1;rvRevRender()}
+      if(rvCur.rt){rvCur.rt.editSent='';rvCur.rt.merge='';rvCur.rt.revApp=''}{const it=rvList.find(y=>y.folderId===ED.folderId);if(it)it.mergePending=false}ED.merge=null;rvCur.revPending=false;rvCur.revOk=false;RVW.sel=-1;rvRevRender()}
     if(rec.changes){const e=document.querySelector('[name=rvRes][value=edit]');if(e&&!document.querySelector('[name=rvRes]:checked'))e.checked=true}
     if(note&&!$('rvMsgTxt').value.includes(note))$('rvMsgTxt').value=($('rvMsgTxt').value?$('rvMsgTxt').value+'\n':'')+note;
     $('rvSaveMsg').innerHTML='<div class="notice ok">✓ 修訂稿已存入資料夾。在「七」選「潤修」、勾「開放申請人在線上確認修訂稿」並送出後，申請人才看得到。</div>'}
